@@ -1,0 +1,62 @@
+@font-face {
+  font-family: "Outfit";
+  src: url("../fonts/Outfit_Variable_wght.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("../fonts/Roboto_Variable_wght.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bs-navbar-font-family: "Outfit", sans-serif;
+  --bs-body-font-family: "Roboto", sans-serif;
+}
+
+body:has(.artwork-checkbox:checked) .artwork a {
+  pointer-events: none;
+  cursor: pointer;
+}
+
+img {
+  user-select: none;
+}
+.navbar-brand,
+.offcanvas-title {
+  font-family: var(--bs-navbar-font-family);
+}
+
+@media (min-width: 768px) {
+  .sidebar {
+    position: sticky;
+    top: 59px;
+    height: calc(100vh - 59px);
+  }
+  .sidebar .offcanvas-lg {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 48px;
+  }
+}
+
+.sidebar .nav-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.sidebar-heading {
+  font-size: 0.75rem;
+}
+
+.artwork-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--aspect-w) / var(--aspect-h);
+}

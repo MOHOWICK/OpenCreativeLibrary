@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/easymde.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<style>
+  .EasyMDEContainer .editor-toolbar button.table {
+    width: 30px !important;
+    display: inline-block !important;
+    margin-bottom: 0 !important;
+  }
+  .EasyMDEContainer .CodeMirror {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    border-color: var(--bs-border-color);
+  }
+  .EasyMDEContainer .CodeMirror-cursor {
+    border-left-color: var(--bs-body-color);
+  }
+  .EasyMDEContainer .editor-toolbar {
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
+  }
+  .EasyMDEContainer .editor-toolbar button {
+    color: var(--bs-body-color) !important;
+  }
+  .EasyMDEContainer .editor-toolbar button.active,
+  .EasyMDEContainer .editor-toolbar button:hover {
+    background-color: var(--bs-secondary-bg);
+    border-color: var(--bs-border-color);
+  }
+  .EasyMDEContainer .editor-preview,
+  .EasyMDEContainer .editor-preview-side {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+  }
+</style>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-10">
+    <div class="mb-3">
+      <a href="{% url 'library:note_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{% trans "Back to notes" %}
+      </a>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="row g-4">
+        <!-- Основная колонка: Заголовок и Markdown-контент -->
+        <div class="col-12 col-lg-7">
+          <div class="card border-0 shadow-sm bg-body-tertiary">
+            <div class="card-body p-4">
+              <h1 class="h4 mb-3">{{ title }}</h1>
+
+              <div class="mb-3">
+                <label for="{{ form.title.id_for_label }}" class="form-label small fw-medium">
+                  {{ form.title.label }}
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                  <div class="invalid-feedback d-block">{{ form.title.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-8">
+                  <label for="{{ form.category.id_for_label }}" class="form-label small fw-medium">
+                    {{ form.category.label }}
+                  </label>
+                  {{ form.category }}
+                </div>
+                <div class="col-4 d-flex align-items-end">
+                  <div class="form-check form-switch mb-2">
+                    {{ form.is_pinned }}
+                    <label class="form-check-label small fw-medium" for="{{ form.is_pinned.id_for_label }}">
+                      <i class="fa-solid fa-thumbtack me-1 text-body-secondary"></i>{{ form.is_pinned.label }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-0">
+                <label for="{{ form.content.id_for_label }}" class="form-label small fw-medium">
+                  {{ form.content.label }}
+                </label>
+                {{ form.content }}
+                {% if form.content.errors %}
+                  <div class="invalid-feedback d-block">{{ form.content.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Промпты и модель (опционально) -->
+        <div class="col-12 col-lg-5">
+          <div class="card border-0 shadow-sm bg-body-tertiary">
+            <div class="card-body p-4">
+              <h2 class="h6 mb-3 text-body-secondary text-uppercase" style="letter-spacing: 0.5px;">
+                <i class="fa-solid fa-sliders me-1"></i>{% trans "Prompts & Model (Optional)" %}
+              </h2>
+
+              <div class="mb-3">
+                <label for="{{ form.model_name.id_for_label }}" class="form-label small fw-medium">
+                  {{ form.model_name.label }}
+                </label>
+                {{ form.model_name }}
+                <datalist id="model-names-list">
+                  {% for m in model_suggestions %}
+                    <option value="{{ m }}">
+                  {% endfor %}
+                </datalist>
+              </div>
+
+              <div class="mb-3">
+                <label for="{{ form.positive_prompt.id_for_label }}" class="form-label small fw-medium text-success">
+                  {{ form.positive_prompt.label }}
+                </label>
+                {{ form.positive_prompt }}
+              </div>
+
+              <div class="mb-4">
+                <label for="{{ form.negative_prompt.id_for_label }}" class="form-label small fw-medium text-danger">
+                  {{ form.negative_prompt.label }}
+                </label>
+                {{ form.negative_prompt }}
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'library:note_list' %}" class="btn btn-outline-secondary">
+                  {% trans "Cancel" %}
+                </a>
+                <button type="submit" class="btn btn-primary px-4">
+                  <i class="fa-solid fa-check me-1" aria-hidden="true"></i>{% trans "Save" %}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'js/vendors/easymde.min.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const contentTextarea = document.getElementById('{{ form.content.id_for_label }}');
+  if (contentTextarea) {
+    new EasyMDE({
+      element: contentTextarea,
+      spellChecker: false,
+      minHeight: "260px",
+      status: ["lines", "words"],
+      toolbar: [
+        "bold", "italic", "heading", "|",
+        "code", "quote", "unordered-list", "ordered-list", "|",
+        "link", "table", "|",
+        "preview", "side-by-side", "fullscreen"
+      ],
+    });
+  }
+});
+</script>
+{% endblock %}

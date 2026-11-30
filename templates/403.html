@@ -1,0 +1,10 @@
+{% extends "base_error.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% trans "Access Denied" as title %}
+  {% trans "You do not have permission to view this page or access this resource." as desc %}
+  {% with error_code="403" error_title=title error_description=desc image_path="img/errors/403.jpg" %}
+    {{ block.super }}
+  {% endwith %}
+{% endblock %}

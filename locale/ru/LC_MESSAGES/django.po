@@ -1,0 +1,1281 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenCreativeLibrary 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 12:55+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: MOHOWICK\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: .\apps\accounts\admin.py:21
+msgid "OpenCreativeLibrary Settings"
+msgstr "Настройки OpenCreativeLibrary"
+
+#: .\apps\accounts\apps.py:7
+msgid "Authentication and Authorization"
+msgstr "Аутентификация и авторизация"
+
+#: .\apps\accounts\models.py:11
+msgid "Ignored positive tags"
+msgstr "Игнорируемые положительные теги"
+
+#: .\apps\accounts\models.py:13
+msgid ""
+"Comma-separated. These tags will be excluded from positive tag statistics."
+msgstr ""
+"Через запятую. Эти теги будут исключены из статистики положительных тегов."
+
+#: .\apps\accounts\models.py:19
+msgid "Ignored negative tags"
+msgstr "Игнорируемые отрицательные теги"
+
+#: .\apps\accounts\models.py:21
+msgid ""
+"Comma-separated. These tags will be excluded from negative tag statistics."
+msgstr ""
+"Через запятую. Эти теги будут исключены из статистики отрицательных тегов."
+
+#: .\apps\accounts\models.py:45
+msgid "Group"
+msgstr "Группа"
+
+#: .\apps\accounts\models.py:46
+msgid "Groups"
+msgstr "Группы"
+
+#: .\apps\accounts\views.py:30
+msgid "Login"
+msgstr "Вход"
+
+#: .\apps\accounts\views.py:37
+#, python-format
+msgid "Welcome back, %(username)s!"
+msgstr "С возвращением, %(username)s!"
+
+#: .\apps\accounts\views.py:56
+msgid "Registration"
+msgstr "Регистрация"
+
+#: .\apps\accounts\views.py:64
+msgid "Account created successfully! Welcome to OpenCreativeLibrary."
+msgstr "Аккаунт успешно создан! Добро пожаловать в OpenCreativeLibrary."
+
+#: .\apps\accounts\views.py:71
+msgid "You have been signed out. See you soon!"
+msgstr "Вы вышли из системы. До скорой встречи!"
+
+#: .\apps\accounts\views.py:86 .\templates\_sidebar.html:71
+#: .\templates\accounts\settings.html:13
+msgid "Settings"
+msgstr "Настройки"
+
+#: .\apps\accounts\views.py:90
+msgid "Settings saved"
+msgstr "Настройки сохранены"
+
+#: .\apps\core\apps.py:7
+msgid "Core and Pages"
+msgstr "Ядро и страницы"
+
+#: .\apps\core\views.py:46 .\templates\_sidebar.html:24
+#: .\templates\core\overview.html:13
+msgid "Overview"
+msgstr "Обзор"
+
+#: .\apps\core\views.py:141 .\apps\library\admin.py:190
+#: .\apps\library\models.py:100 .\apps\library\models.py:164
+#: .\templates\_sidebar.html:39 .\templates\core\overview.html:33
+msgid "Artworks"
+msgstr "Работы"
+
+#: .\apps\core\views.py:146
+msgid "Uploaded"
+msgstr "Загружено"
+
+#: .\apps\core\views.py:152
+msgid "Portrait"
+msgstr "Портрет"
+
+#: .\apps\core\views.py:153
+msgid "Landscape"
+msgstr "Пейзаж"
+
+#: .\apps\core\views.py:154
+msgid "Square"
+msgstr "Квадрат"
+
+#: .\apps\core\views.py:163 .\apps\core\views.py:168
+msgid "Uses"
+msgstr "Использования"
+
+#: .\apps\library\admin.py:20
+msgid "Basic Information"
+msgstr "Основная информация"
+
+#: .\apps\library\admin.py:24 .\templates\library\artwork\detail.html:186
+msgid "Generation Parameters"
+msgstr "Параметры генерации"
+
+#: .\apps\library\admin.py:31 .\templates\library\artwork\edit.html:102
+msgid "Prompts"
+msgstr "Промпты"
+
+#: .\apps\library\admin.py:38
+msgid "Files and Dates"
+msgstr "Файлы и даты"
+
+#: .\apps\library\admin.py:73
+msgid "Search by hash, positive, and negative prompts"
+msgstr "Поиск по хешу, положительным и отрицательным промптам"
+
+#: .\apps\library\admin.py:77 .\apps\library\admin.py:87
+msgid "Preview"
+msgstr "Предпросмотр"
+
+#: .\apps\library\admin.py:85
+msgid "No image"
+msgstr "Нет изображения"
+
+#: .\apps\library\admin.py:99
+msgid "Dimensions"
+msgstr "Размеры"
+
+#: .\apps\library\admin.py:105 .\apps\library\models.py:18
+#: .\templates\library\artwork\detail.html:211
+msgid "Hash (ULID)"
+msgstr "Хеш (ULID)"
+
+#: .\apps\library\admin.py:229
+msgid "Prompts & Model"
+msgstr "Промпты и модель"
+
+#: .\apps\library\admin.py:236
+msgid "Timestamps"
+msgstr "Временные метки"
+
+#: .\apps\library\apps.py:7
+msgid "Creative Library"
+msgstr "Библиотека работ"
+
+#: .\apps\library\forms.py:13 .\apps\library\models.py:28
+msgid "Only PNG and JPEG images are allowed."
+msgstr "Разрешены только изображения PNG и JPEG."
+
+#: .\apps\library\forms.py:24 .\apps\library\models.py:181
+#: .\apps\library\views\gallery.py:35 .\templates\_sidebar.html:49
+#: .\templates\core\overview.html:61
+#: .\templates\library\artwork\detail.html:223
+#: .\templates\library\gallery\list.html:13
+msgid "Galleries"
+msgstr "Галереи"
+
+#: .\apps\library\forms.py:114
+msgid "You already have a gallery with this name."
+msgstr "У вас уже есть галерея с таким именем."
+
+#: .\apps\library\models.py:13 .\apps\library\models.py:138
+#: .\apps\library\models.py:218
+msgid "User"
+msgstr "Пользователь"
+
+#: .\apps\library\models.py:24
+msgid "Original (JPG)"
+msgstr "Оригинал (JPG)"
+
+#: .\apps\library\models.py:36
+msgid "Thumbnail (WebP)"
+msgstr "Миниатюра (WebP)"
+
+#: .\apps\library\models.py:43 .\apps\library\models.py:239
+#: .\templates\library\artwork\partials\search.html:38
+#: .\templates\library\note\partials\search.html:33
+msgid "Model"
+msgstr "Модель"
+
+#: .\apps\library\models.py:48 .\apps\library\models.py:244
+#: .\templates\library\artwork\detail.html:128
+msgid "Positive Prompt"
+msgstr "Положительный промпт"
+
+#: .\apps\library\models.py:53 .\apps\library\models.py:249
+#: .\templates\library\artwork\detail.html:158
+msgid "Negative Prompt"
+msgstr "Отрицательный промпт"
+
+#: .\apps\library\models.py:58 .\templates\library\artwork\detail.html:190
+msgid "Seed"
+msgstr "Сид (Seed)"
+
+#: .\apps\library\models.py:63 .\templates\library\artwork\detail.html:197
+msgid "Steps"
+msgstr "Шаги"
+
+#: .\apps\library\models.py:68 .\templates\library\artwork\detail.html:204
+msgid "CFG Scale"
+msgstr "CFG Scale"
+
+#: .\apps\library\models.py:75
+msgid "Width"
+msgstr "Ширина"
+
+#: .\apps\library\models.py:81
+msgid "Height"
+msgstr "Высота"
+
+#: .\apps\library\models.py:86
+msgid "Uploaded at"
+msgstr "Дата загрузки"
+
+#: .\apps\library\models.py:90 .\apps\library\models.py:172
+msgid "Updated at"
+msgstr "Дата обновления"
+
+#: .\apps\library\models.py:99
+msgid "Artwork"
+msgstr "Работа"
+
+#: .\apps\library\models.py:120
+msgid "Blue"
+msgstr "Синий"
+
+#: .\apps\library\models.py:121
+msgid "Gray"
+msgstr "Серый"
+
+#: .\apps\library\models.py:122
+msgid "Green"
+msgstr "Зелёный"
+
+#: .\apps\library\models.py:123
+msgid "Red"
+msgstr "Красный"
+
+#: .\apps\library\models.py:124
+msgid "Yellow"
+msgstr "Жёлтый"
+
+#: .\apps\library\models.py:125
+msgid "Cyan"
+msgstr "Голубой"
+
+#: .\apps\library\models.py:126 .\templates\_header.html:142
+msgid "Light"
+msgstr "Светлая"
+
+#: .\apps\library\models.py:127 .\templates\_header.html:154
+msgid "Dark"
+msgstr "Тёмная"
+
+#: .\apps\library\models.py:130
+msgid "Solid"
+msgstr "Сплошной"
+
+#: .\apps\library\models.py:131
+msgid "Subtle"
+msgstr "Приглушённый"
+
+#: .\apps\library\models.py:132
+msgid "Subtle with border"
+msgstr "Приглушённый с обводкой"
+
+#: .\apps\library\models.py:142
+msgid "Name"
+msgstr "Название"
+
+#: .\apps\library\models.py:146
+msgid "Description"
+msgstr "Описание"
+
+#: .\apps\library\models.py:152
+msgid "Color"
+msgstr "Цвет"
+
+#: .\apps\library\models.py:158
+msgid "Badge style"
+msgstr "Стиль бейджа"
+
+#: .\apps\library\models.py:168
+msgid "Created at"
+msgstr "Дата создания"
+
+#: .\apps\library\models.py:176
+msgid "Hide cover"
+msgstr "Скрыть обложку"
+
+#: .\apps\library\models.py:180
+#: .\templates\library\artwork\partials\search.html:53
+msgid "Gallery"
+msgstr "Галерея"
+
+#: .\apps\library\models.py:209
+msgid "Prompt & Syntax"
+msgstr "Промпт и синтаксис"
+
+#: .\apps\library\models.py:210
+msgid "Settings & Params"
+msgstr "Настройки и параметры"
+
+#: .\apps\library\models.py:211
+msgid "Model / LoRA"
+msgstr "Модель / LoRA"
+
+#: .\apps\library\models.py:212
+msgid "Lifehack / Workflow"
+msgstr "Лайфхак / Воркфлоу"
+
+#: .\apps\library\models.py:222
+msgid "Title"
+msgstr "Заголовок"
+
+#: .\apps\library\models.py:229
+#: .\templates\library\note\partials\search.html:48
+msgid "Category"
+msgstr "Категория"
+
+#: .\apps\library\models.py:232
+msgid "Content"
+msgstr "Содержимое"
+
+#: .\apps\library\models.py:254 .\templates\library\note\list.html:99
+msgid "Pinned"
+msgstr "Закреплено"
+
+#: .\apps\library\models.py:267
+msgid "Note"
+msgstr "Заметка"
+
+#: .\apps\library\models.py:268 .\apps\library\views\note.py:45
+#: .\templates\_sidebar.html:59 .\templates\core\overview.html:75
+msgid "Notes"
+msgstr "Заметки"
+
+#: .\apps\library\views\artwork.py:68
+msgid "Artwork's Library"
+msgstr "Библиотека работ"
+
+#: .\apps\library\views\artwork.py:70
+#, python-format
+msgid "%(title)s — Page %(num)s"
+msgstr "%(title)s — Страница %(num)s"
+
+#: .\apps\library\views\artwork.py:242
+msgid "You do not have permission to edit this artwork."
+msgstr "У вас нет прав на редактирование этой работы."
+
+#: .\apps\library\views\artwork.py:253
+msgid "Edit Artwork"
+msgstr "Редактировать работу"
+
+#: .\apps\library\views\artwork.py:257
+msgid "Artwork metadata updated."
+msgstr "Метаданные работы обновлены."
+
+#: .\apps\library\views\artwork.py:276
+msgid "You do not have permission to delete this artwork."
+msgstr "У вас нет прав на удаление этой работы."
+
+#: .\apps\library\views\artwork.py:284
+msgid "Artwork deleted and disk space freed."
+msgstr "Работа удалена, место на диске освобождено."
+
+#: .\apps\library\views\gallery.py:52 .\templates\library\gallery\list.html:163
+msgid "Create Gallery"
+msgstr "Создать галерею"
+
+#: .\apps\library\views\gallery.py:57
+msgid "Gallery created successfully."
+msgstr "Галерея успешно создана."
+
+#: .\apps\library\views\gallery.py:77
+msgid "Edit Gallery"
+msgstr "Редактировать галерею"
+
+#: .\apps\library\views\gallery.py:81
+msgid "Gallery updated."
+msgstr "Галерея обновлена."
+
+#: .\apps\library\views\gallery.py:94
+msgid "Gallery deleted. Artworks inside remain in your library."
+msgstr "Галерея удалена. Работы внутри остались в вашей библиотеке."
+
+#: .\apps\library\views\note.py:74 .\templates\library\note\list.html:77
+msgid "New Note"
+msgstr "Новая заметка"
+
+#: .\apps\library\views\note.py:87
+msgid "Note created."
+msgstr "Заметка создана."
+
+#: .\apps\library\views\note.py:107
+msgid "Edit Note"
+msgstr "Редактировать заметку"
+
+#: .\apps\library\views\note.py:119
+msgid "Note updated."
+msgstr "Заметка обновлена."
+
+#: .\apps\library\views\note.py:131
+msgid "Note deleted."
+msgstr "Заметка удалена."
+
+#: .\config\settings.py:178
+msgid "Russian"
+msgstr "Русский"
+
+#: .\config\settings.py:179
+msgid "English"
+msgstr "Английский"
+
+#: .\config\urls.py:31
+msgid "OpenCreativeLibrary Admin Panel"
+msgstr "Панель администратора OpenCreativeLibrary"
+
+#: .\config\urls.py:33
+msgid "Library Administration"
+msgstr "Управление библиотекой"
+
+#: .\templates\400.html:5
+msgid "Bad Request"
+msgstr "Неверный запрос"
+
+#: .\templates\400.html:6
+msgid ""
+"The server could not understand your request due to invalid syntax or "
+"parameters."
+msgstr ""
+"Сервер не смог обработать ваш запрос из-за неверного синтаксиса или "
+"параметров."
+
+#: .\templates\403.html:5
+msgid "Access Denied"
+msgstr "Доступ запрещен"
+
+#: .\templates\403.html:6
+msgid "You do not have permission to view this page or access this resource."
+msgstr "У вас нет прав для просмотра этой страницы или доступа к этому ресурсу."
+
+#: .\templates\404.html:5
+msgid "Page Not Found"
+msgstr "Страница не найдена"
+
+#: .\templates\404.html:6
+msgid ""
+"The artwork, gallery, or page you are looking for does not exist or has been "
+"moved."
+msgstr ""
+"Работа, галерея или страница, которую вы ищете, не существует или была "
+"перемещена."
+
+#: .\templates\500.html:7
+msgid "Server Error"
+msgstr "Ошибка сервера"
+
+#: .\templates\500.html:17 .\templates\500.html:23
+msgid "Internal Server Error"
+msgstr "Внутренняя ошибка сервера"
+
+#: .\templates\500.html:25
+msgid ""
+"Something went wrong on the server. Check the container logs for details."
+msgstr ""
+"Что-то пошло не так на сервере. Проверьте логи контейнера для получения "
+"подробностей."
+
+#: .\templates\500.html:28
+msgid "Try again"
+msgstr "Попробовать снова"
+
+#: .\templates\_header.html:17 .\templates\_header.html:25
+msgid "Admin panel"
+msgstr "Панель администратора"
+
+#: .\templates\_header.html:37 .\templates\_header.html:45
+#: .\templates\_header.html:130
+msgid "Select theme"
+msgstr "Выбрать тему"
+
+#: .\templates\_header.html:56 .\templates\_header.html:64
+#: .\templates\_header.html:93
+msgid "Language"
+msgstr "Язык"
+
+#: .\templates\_header.html:79
+msgid "Toggle navigation"
+msgstr "Переключить навигацию"
+
+#: .\templates\_header.html:166
+msgid "System"
+msgstr "Системная"
+
+#: .\templates\_messages.html:14
+msgid "Success"
+msgstr "Успех"
+
+#: .\templates\_messages.html:17
+msgid "Error"
+msgstr "Ошибка"
+
+#: .\templates\_messages.html:20
+msgid "Warning"
+msgstr "Предупреждение"
+
+#: .\templates\_messages.html:23
+msgid "Info"
+msgstr "Информация"
+
+#: .\templates\_messages.html:25 .\templates\_sidebar.html:12
+#: .\templates\accounts\login.html:76 .\templates\accounts\login.html:116
+#: .\templates\library\artwork\detail.html:251
+#: .\templates\library\gallery\list.html:138
+#: .\templates\library\note\list.html:195
+#: .\templates\library\note\list.html:243
+#: .\templates\library\note\list.html:257
+msgid "Close"
+msgstr "Закрыть"
+
+#: .\templates\_pagination.html:3
+msgid "Page navigation"
+msgstr "Навигация по страницам"
+
+#: .\templates\_pagination.html:13 .\templates\_pagination.html:21
+msgid "Prev"
+msgstr "Назад"
+
+#: .\templates\_pagination.html:63 .\templates\_pagination.html:71
+msgid "Next"
+msgstr "Вперед"
+
+#: .\templates\_sidebar.html:29
+msgid "Library"
+msgstr "Библиотека"
+
+#: .\templates\_sidebar.html:78
+msgid "Are you leaving already? So fast?"
+msgstr "Уже уходите? Так быстро?"
+
+#: .\templates\_sidebar.html:84
+msgid "Sign out"
+msgstr "Выйти"
+
+#: .\templates\_sidebar.html:99
+msgid "Welcome"
+msgstr "Добро пожаловать"
+
+#: .\templates\_sidebar.html:101
+msgid "Sign in to manage your artworks, galleries, and notes."
+msgstr "Войдите, чтобы управлять своими работами, галереями и заметками."
+
+#: .\templates\_sidebar.html:106 .\templates\accounts\login.html:58
+#: .\templates\accounts\register.html:55
+msgid "Sign in"
+msgstr "Войти"
+
+#: .\templates\_sidebar.html:109 .\templates\accounts\login.html:63
+msgid "Sign up"
+msgstr "Зарегистрироваться"
+
+#: .\templates\accounts\login.html:16
+msgid "Welcome back"
+msgstr "С возвращением"
+
+#: .\templates\accounts\login.html:18
+msgid "Sign in to access your creative library"
+msgstr "Войдите, чтобы получить доступ к вашей библиотеке"
+
+#: .\templates\accounts\login.html:40
+msgid "Forgot password?"
+msgstr "Забыли пароль?"
+
+#: .\templates\accounts\login.html:62
+msgid "Don't have an account?"
+msgstr "Нет аккаунта?"
+
+#: .\templates\accounts\login.html:74
+msgid "Password Recovery"
+msgstr "Восстановление пароля"
+
+#: .\templates\accounts\login.html:79
+msgid ""
+"Since this project runs locally, email delivery is disabled. Use the "
+"terminal to reset your password."
+msgstr ""
+"Поскольку проект работает локально, отправка email отключена. Используйте "
+"терминал для сброса пароля."
+
+#: .\templates\accounts\login.html:80
+msgid "Step 1. Open the terminal"
+msgstr "Шаг 1. Откройте терминал"
+
+#: .\templates\accounts\login.html:82
+#, python-format
+msgid ""
+"\n"
+"            Navigate to your project directory where the %(filename)s file "
+"is located.\n"
+"          "
+msgstr ""
+"\n"
+"            Перейдите в папку с вашим проектом, где находится файл "
+"%(filename)s.\n"
+"          "
+
+#: .\templates\accounts\login.html:86
+msgid "Step 2. Run the command"
+msgstr "Шаг 2. Выполните команду"
+
+#: .\templates\accounts\login.html:92
+msgid "Copy to clipboard"
+msgstr "Скопировать в буфер обмена"
+
+#: .\templates\accounts\login.html:96
+msgid "Copy command"
+msgstr "Скопировать команду"
+
+#: .\templates\accounts\login.html:98
+#: .\templates\library\artwork\detail.html:136
+#: .\templates\library\artwork\detail.html:166
+#: .\templates\library\note\list.html:211
+#: .\templates\library\note\list.html:226
+msgid "Copy"
+msgstr "Копировать"
+
+#: .\templates\accounts\login.html:102
+#, python-format
+msgid ""
+"\n"
+"            Replace %(placeholder)s with your actual login name.\n"
+"          "
+msgstr ""
+"\n"
+"            Замените %(placeholder)s на ваше имя пользователя (логин).\n"
+"          "
+
+#: .\templates\accounts\login.html:110
+msgid "If the containers are not running, start them first:"
+msgstr "Если контейнеры не запущены, сначала запустите их:"
+
+#: .\templates\accounts\register.html:17
+msgid "Create an account"
+msgstr "Создать аккаунт"
+
+#: .\templates\accounts\register.html:19
+msgid "Join OpenCreativeLibrary to organize your artworks and notes"
+msgstr ""
+"Присоединяйтесь к OpenCreativeLibrary, чтобы упорядочить ваши работы и "
+"заметки"
+
+#: .\templates\accounts\register.html:49
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+#: .\templates\accounts\register.html:53
+msgid "Already have an account?"
+msgstr "Уже есть аккаунт?"
+
+#: .\templates\accounts\settings.html:15
+msgid "Manage your gallery display and statistics preferences"
+msgstr "Управляйте отображением галереи и настройками статистики"
+
+#: .\templates\accounts\settings.html:56
+#: .\templates\library\artwork\edit.html:160
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+#: .\templates\base.html:72
+msgid "About"
+msgstr "О проекте"
+
+#: .\templates\base.html:80
+msgid "Project Source Code"
+msgstr "Исходный код проекта"
+
+#: .\templates\base_error.html:25
+#| msgid "Welcome back"
+msgid "Go back"
+msgstr "Вернуться назад"
+
+#: .\templates\base_error.html:28
+#| msgid "Back to galleries"
+msgid "Back to overview"
+msgstr "На главную"
+
+#: .\templates\core\about.html:14
+msgid "About OpenCreativeLibrary"
+msgstr "О OpenCreativeLibrary"
+
+#: .\templates\core\about.html:16
+msgid "Self-hosted local gallery and prompt manager for AI-generated artworks."
+msgstr ""
+"Локальная галерея и менеджер промптов для работ, сгенерированных ИИ, с "
+"возможностью самостоятельного размещения."
+
+#: .\templates\core\about.html:37
+msgid "What is this project?"
+msgstr "Что это за проект?"
+
+#: .\templates\core\about.html:39
+msgid ""
+"OpenCreativeLibrary is a fast, privacy-first local archive designed for "
+"Stable Diffusion, Flux, Illustrious, and ComfyUI creators. Keep your "
+"generations, prompts, seeds, and workflow notes organized on your own "
+"hardware without cloud dependencies."
+msgstr ""
+"OpenCreativeLibrary — это быстрый, ориентированный на конфиденциальность "
+"локальный архив, созданный для пользователей Stable Diffusion, Flux, "
+"Illustrious и ComfyUI. Храните свои генерации, промпты, сиды и заметки о "
+"воркфлоу в порядке на собственном оборудовании без зависимости от облачных "
+"сервисов."
+
+#: .\templates\core\about.html:46
+#, python-format
+msgid "100%% Local & Private"
+msgstr "100%% Локально и конфиденциально"
+
+#: .\templates\core\about.html:49
+msgid ""
+"All images, metadata, and SQLite database stay locally in your Docker volume."
+msgstr ""
+"Все изображения, метаданные и база данных SQLite хранятся локально в вашем "
+"Docker-томе."
+
+#: .\templates\core\about.html:57
+msgid "Auto Metadata Parsing"
+msgstr "Автоматический парсинг метаданных"
+
+#: .\templates\core\about.html:60
+msgid ""
+"Automatically extracts prompts, negative prompts, seed, steps, CFG scale, "
+"and checkpoint names."
+msgstr ""
+"Автоматически извлекает промпты, отрицательные промпты, сид, шаги, CFG Scale "
+"и названия чекпоинтов."
+
+#: .\templates\core\about.html:68
+msgid "Galleries & Notes"
+msgstr "Галереи и заметки"
+
+#: .\templates\core\about.html:71
+msgid ""
+"Group artworks into themed boards and save reusable prompt snippets and "
+"cheat sheets."
+msgstr ""
+"Группируйте работы по тематическим доскам и сохраняйте многоразовые "
+"фрагменты промптов и шпаргалки."
+
+#: .\templates\core\about.html:79
+msgid "Generation Analytics"
+msgstr "Аналитика генераций"
+
+#: .\templates\core\about.html:82
+msgid ""
+"Track your most used models, resolutions, and top tags with customizable "
+"stop-lists."
+msgstr ""
+"Отслеживайте наиболее используемые модели, разрешения и популярные теги с "
+"помощью настраиваемых стоп-листов."
+
+#: .\templates\core\about.html:94
+msgid "Tech Stack"
+msgstr "Технологический стек"
+
+#: .\templates\core\about.html:118
+msgid "Open Source"
+msgstr "Открытый исходный код"
+
+#: .\templates\core\about.html:120
+msgid ""
+"Distributed under the MIT License. Feel free to fork, star, or submit issues "
+"on GitHub."
+msgstr ""
+"Распространяется под лицензией MIT. Не стесняйтесь делать форк, ставить "
+"звезду или сообщать об ошибках на GitHub."
+
+#: .\templates\core\about.html:129
+msgid "View Source Code"
+msgstr "Посмотреть исходный код"
+
+#: .\templates\core\about.html:137
+msgid "Report an Issue"
+msgstr "Сообщить об ошибке"
+
+#: .\templates\core\overview.html:15
+msgid "Recent generations, model usage, and library statistics."
+msgstr "Последние генерации, использование моделей и статистика библиотеки."
+
+#: .\templates\core\overview.html:47
+msgid "Models"
+msgstr "Модели"
+
+#: .\templates\core\overview.html:87
+msgid "Average number of sampling steps across all generations"
+msgstr "Среднее количество шагов сэмплирования по всем генерациям"
+
+#: .\templates\core\overview.html:95
+msgid "Avg Steps"
+msgstr "Ср. шаги"
+
+#: .\templates\core\overview.html:108
+msgid "Average Classifier-Free Guidance (CFG) scale across all generations"
+msgstr "Средний масштаб Classifier-Free Guidance (CFG) по всем генерациям"
+
+#: .\templates\core\overview.html:116
+msgid "Avg CFG"
+msgstr "Ср. CFG"
+
+#: .\templates\core\overview.html:130
+msgid "Recent Artworks"
+msgstr "Последние работы"
+
+#: .\templates\core\overview.html:133
+msgid "View all"
+msgstr "Посмотреть все"
+
+#: .\templates\core\overview.html:161
+msgid "No artworks uploaded yet."
+msgstr "Работы еще не загружены."
+
+#: .\templates\core\overview.html:173
+msgid "Top Models"
+msgstr "Популярные модели"
+
+#: .\templates\core\overview.html:175
+msgid "Click bar to filter"
+msgstr "Нажмите на полосу для фильтрации"
+
+#: .\templates\core\overview.html:188
+msgid "Recent Active Days"
+msgstr "Последние активные дни"
+
+#: .\templates\core\overview.html:201
+msgid "Aspect Ratio"
+msgstr "Соотношение сторон"
+
+#: .\templates\core\overview.html:218
+msgid "Top Positive Tags"
+msgstr "Популярные положительные теги"
+
+#: .\templates\core\overview.html:220 .\templates\core\overview.html:238
+msgid "Configure ignored tags"
+msgstr "Настроить игнорируемые теги"
+
+#: .\templates\core\overview.html:236
+msgid "Top Negative Tags"
+msgstr "Популярные отрицательные теги"
+
+#: .\templates\library\artwork\detail.html:13
+msgid "Back to library"
+msgstr "Назад в библиотеку"
+
+#: .\templates\library\artwork\detail.html:16
+msgid "Artwork navigation"
+msgstr "Навигация по работам"
+
+#: .\templates\library\artwork\detail.html:22
+msgid "Newer (Left Arrow)"
+msgstr "Новее (Стрелка влево)"
+
+#: .\templates\library\artwork\detail.html:24
+#: .\templates\library\artwork\detail.html:28
+msgid "Newer"
+msgstr "Новее"
+
+#: .\templates\library\artwork\detail.html:36
+msgid "Older (Right Arrow)"
+msgstr "Старее (Стрелка вправо)"
+
+#: .\templates\library\artwork\detail.html:38
+#: .\templates\library\artwork\detail.html:42
+msgid "Older"
+msgstr "Старее"
+
+#: .\templates\library\artwork\detail.html:46
+msgid "Artwork actions"
+msgstr "Действия с работой"
+
+#: .\templates\library\artwork\detail.html:48
+#: .\templates\library\gallery\list.html:109
+#: .\templates\library\gallery\list.html:110
+#: .\templates\library\note\list.html:157
+#: .\templates\library\note\list.html:158
+#: .\templates\library\note\list.html:240
+msgid "Edit"
+msgstr "Редактировать"
+
+#: .\templates\library\artwork\detail.html:56
+#: .\templates\library\artwork\list.html:198
+#: .\templates\library\gallery\list.html:119
+#: .\templates\library\gallery\list.html:120
+#: .\templates\library\gallery\list.html:145
+#: .\templates\library\note\list.html:167
+#: .\templates\library\note\list.html:168
+#: .\templates\library\note\list.html:266
+msgid "Delete"
+msgstr "Удалить"
+
+#: .\templates\library\artwork\detail.html:66
+msgid "Open full size in new tab"
+msgstr "Открыть в полном размере в новой вкладке"
+
+#: .\templates\library\artwork\detail.html:96
+msgid "Download original"
+msgstr "Скачать оригинал"
+
+#: .\templates\library\artwork\detail.html:108
+msgid "Checkpoint / Model"
+msgstr "Чекпоинт / Модель"
+
+#: .\templates\library\artwork\detail.html:118
+msgid "Unknown model"
+msgstr "Неизвестная модель"
+
+#: .\templates\library\artwork\detail.html:148
+msgid "No positive prompt"
+msgstr "Нет положительного промпта"
+
+#: .\templates\library\artwork\detail.html:178
+msgid "No negative prompt"
+msgstr "Нет отрицательного промпта"
+
+#: .\templates\library\artwork\detail.html:234
+msgid "Not in any gallery"
+msgstr "Не входит ни в одну галерею"
+
+#: .\templates\library\artwork\detail.html:249
+msgid "Delete artwork?"
+msgstr "Удалить работу?"
+
+#: .\templates\library\artwork\detail.html:253
+msgid ""
+"This action cannot be undone. Both the original image and thumbnail will be "
+"permanently removed from disk."
+msgstr ""
+"Это действие нельзя отменить. И оригинальное изображение, и миниатюра будут "
+"безвозвратно удалены с диска."
+
+#: .\templates\library\artwork\detail.html:255
+#: .\templates\library\artwork\edit.html:158
+#: .\templates\library\gallery\create_or_edit.html:75
+#: .\templates\library\gallery\list.html:142
+#: .\templates\library\note\create_or_edit.html:136
+#: .\templates\library\note\list.html:263
+msgid "Cancel"
+msgstr "Отмена"
+
+#: .\templates\library\artwork\detail.html:259
+msgid "Delete permanently"
+msgstr "Удалить навсегда"
+
+#: .\templates\library\artwork\edit.html:6
+msgid "Back to artwork"
+msgstr "Назад к работе"
+
+#: .\templates\library\artwork\edit.html:61
+msgid "Model & Generation Parameters"
+msgstr "Модель и параметры генерации"
+
+#: .\templates\library\artwork\edit.html:151
+msgid "You don't have any galleries yet."
+msgstr "У вас пока нет галерей."
+
+#: .\templates\library\artwork\list.html:13
+msgid "Artworks Library"
+msgstr "Библиотека работ"
+
+#: .\templates\library\artwork\list.html:16
+msgid "Complete collection of generated artworks with full metadata filtering."
+msgstr ""
+"Полная коллекция сгенерированных работ с расширенной фильтрацией по "
+"метаданным."
+
+#: .\templates\library\artwork\list.html:20
+#: .\templates\library\gallery\list.html:20
+#: .\templates\library\note\list.html:59
+#, python-format
+msgid "%(start)s–%(end)s of %(total)s"
+msgstr "%(start)s–%(end)s из %(total)s"
+
+#: .\templates\library\artwork\list.html:24
+#: .\templates\library\gallery\list.html:24
+#: .\templates\library\note\list.html:63
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "Страница %(current)s из %(total)s"
+
+#: .\templates\library\artwork\list.html:35
+#: .\templates\library\note\list.html:73
+msgid "First page"
+msgstr "Первая страница"
+
+#: .\templates\library\artwork\list.html:57
+msgid "Select artwork"
+msgstr "Выбрать работу"
+
+#: .\templates\library\artwork\list.html:124
+msgid "No artworks found"
+msgstr "Работы не найдены"
+
+#: .\templates\library\artwork\list.html:126
+msgid "Try adjusting your search query or clearing active filters."
+msgstr "Попробуйте изменить поисковый запрос или сбросить активные фильтры."
+
+#: .\templates\library\artwork\list.html:129
+msgid "Reset Filters"
+msgstr "Сбросить фильтры"
+
+#: .\templates\library\artwork\list.html:137
+msgid "No artworks yet"
+msgstr "Работ пока нет"
+
+#: .\templates\library\artwork\list.html:139
+msgid "Upload your first generation to start building your creative library."
+msgstr "Загрузите свою первую генерацию, чтобы начать создавать библиотеку."
+
+#: .\templates\library\artwork\list.html:142
+msgid "Upload Artwork"
+msgstr "Загрузить работу"
+
+#: .\templates\library\artwork\list.html:157
+msgid "Selected"
+msgstr "Выбрано"
+
+#: .\templates\library\artwork\list.html:160
+msgid "Select all"
+msgstr "Выбрать все"
+
+#: .\templates\library\artwork\list.html:163
+#: .\templates\library\artwork\partials\search.html:71
+#: .\templates\library\note\partials\search.html:63
+msgid "Reset"
+msgstr "Сбросить"
+
+#: .\templates\library\artwork\list.html:169
+msgid "Select gallery"
+msgstr "Выбрать галерею"
+
+#: .\templates\library\artwork\list.html:170
+msgid "Choose gallery..."
+msgstr "Выберите галерею..."
+
+#: .\templates\library\artwork\list.html:179
+msgid "Add"
+msgstr "Добавить"
+
+#: .\templates\library\artwork\list.html:184
+msgid "Remove"
+msgstr "Удалить"
+
+#: .\templates\library\artwork\list.html:195
+msgid "Delete selected artworks permanently?"
+msgstr "Удалить выбранные работы навсегда?"
+
+#: .\templates\library\artwork\partials\search.html:15
+msgid ""
+"Search in prompts:<br>• Separate tags with commas<br>• Use <code>-tag</code> "
+"to exclude<br>• Press <kbd>/</kbd> to focus"
+msgstr ""
+"Поиск по промптам:<br>• Разделяйте теги запятыми<br>• Используйте <code>-"
+"тег</code> для исключения<br>• Нажмите <kbd>/</kbd> для фокуса"
+
+#: .\templates\library\artwork\partials\search.html:27
+msgid "Tags: 1girl, blue eyes, -hat..."
+msgstr "Теги: 1girl, blue eyes, -hat..."
+
+#: .\templates\library\artwork\partials\search.html:28
+#: .\templates\library\artwork\partials\search.html:68
+#: .\templates\library\note\partials\search.html:60
+msgid "Search"
+msgstr "Поиск"
+
+#: .\templates\library\artwork\partials\search.html:41
+#: .\templates\library\note\partials\search.html:36
+msgid "All models"
+msgstr "Все модели"
+
+#: .\templates\library\artwork\partials\search.html:56
+msgid "All galleries"
+msgstr "Все галереи"
+
+#: .\templates\library\artwork\partials\search.html:82
+msgid "Found:"
+msgstr "Найдено:"
+
+#: .\templates\library\artwork\partials\search.html:86
+msgid "Reset filters"
+msgstr "Сбросить фильтры"
+
+#: .\templates\library\artwork\partials\uploader.html:13
+msgid "Upload artworks"
+msgstr "Загрузить работы"
+
+#: .\templates\library\artwork\partials\uploader.html:24
+msgid "Loading artworks..."
+msgstr "Загрузка работ..."
+
+#: .\templates\library\artwork\partials\uploader.html:25
+msgid "Done!"
+msgstr "Готово!"
+
+#: .\templates\library\artwork\partials\uploader.html:26
+msgid "Loaded with errors"
+msgstr "Загружено с ошибками"
+
+#: .\templates\library\artwork\partials\uploader.html:46
+msgid "Updating the library…"
+msgstr "Обновление библиотеки…"
+
+#: .\templates\library\gallery\create_or_edit.html:9
+msgid "Back to galleries"
+msgstr "Назад к галереям"
+
+#: .\templates\library\gallery\create_or_edit.html:19
+msgid "Badge preview"
+msgstr "Предпросмотр бейджа"
+
+#: .\templates\library\gallery\create_or_edit.html:22
+#: .\templates\library\gallery\create_or_edit.html:93
+msgid "Gallery Name"
+msgstr "Название галереи"
+
+#: .\templates\library\gallery\create_or_edit.html:69
+msgid "Hide cover preview"
+msgstr "Скрыть предпросмотр обложки"
+
+#: .\templates\library\gallery\create_or_edit.html:77
+#: .\templates\library\note\create_or_edit.html:139
+msgid "Save"
+msgstr "Сохранить"
+
+#: .\templates\library\gallery\list.html:16
+msgid "Organize your generations into themed boards and custom folders."
+msgstr ""
+"Организуйте ваши генерации в тематические доски и пользовательские папки."
+
+#: .\templates\library\gallery\list.html:33
+msgid "New Gallery"
+msgstr "Новая галерея"
+
+#: .\templates\library\gallery\list.html:48
+msgid "Hidden cover"
+msgstr "Скрытая обложка"
+
+#: .\templates\library\gallery\list.html:62
+msgid "Empty gallery"
+msgstr "Пустая галерея"
+
+#: .\templates\library\gallery\list.html:94
+msgid "No description"
+msgstr "Нет описания"
+
+#: .\templates\library\gallery\list.html:101
+msgid "Open"
+msgstr "Открыть"
+
+#: .\templates\library\gallery\list.html:104
+msgid "Gallery actions"
+msgstr "Действия с галереей"
+
+#: .\templates\library\gallery\list.html:136
+msgid "Delete gallery?"
+msgstr "Удалить галерею?"
+
+#: .\templates\library\gallery\list.html:140
+#, python-format
+msgid ""
+"Delete gallery <strong>\"%(name)s\"</strong>? Artworks inside will stay safe "
+"in your library."
+msgstr ""
+"Удалить галерею <strong>\"%(name)s\"</strong>? Работы внутри останутся в "
+"безопасности в вашей библиотеке."
+
+#: .\templates\library\gallery\list.html:158
+msgid "No galleries yet"
+msgstr "Галерей пока нет"
+
+#: .\templates\library\gallery\list.html:160
+msgid "Create your first gallery to group your favorite artworks."
+msgstr "Создайте свою первую галерею, чтобы сгруппировать любимые работы."
+
+#: .\templates\library\note\create_or_edit.html:46
+msgid "Back to notes"
+msgstr "Назад к заметкам"
+
+#: .\templates\library\note\create_or_edit.html:105
+msgid "Prompts & Model (Optional)"
+msgstr "Промпты и модель (опционально)"
+
+#: .\templates\library\note\list.html:54
+msgid "Generation Notes"
+msgstr "Заметки о генерации"
+
+#: .\templates\library\note\list.html:56
+msgid "Prompts, workflows, and model cheat sheets"
+msgstr "Промпты, воркфлоу и шпаргалки по моделям"
+
+#: .\templates\library\note\list.html:126
+msgid "Copy Positive Prompt"
+msgstr "Копировать положительный промпт"
+
+#: .\templates\library\note\list.html:137
+msgid "Copy Negative Prompt"
+msgstr "Копировать отрицательный промпт"
+
+#: .\templates\library\note\list.html:149
+#: .\templates\library\note\list.html:150
+msgid "Read note"
+msgstr "Прочитать заметку"
+
+#: .\templates\library\note\list.html:236
+msgid "Updated:"
+msgstr "Обновлено:"
+
+#: .\templates\library\note\list.html:255
+msgid "Delete note?"
+msgstr "Удалить заметку?"
+
+#: .\templates\library\note\list.html:260
+#, python-format
+msgid "Delete note <strong>\"%(title)s\"</strong>?"
+msgstr "Удалить заметку <strong>\"%(title)s\"</strong>?"
+
+#: .\templates\library\note\list.html:279
+msgid "No notes found."
+msgstr "Заметки не найдены."
+
+#: .\templates\library\note\list.html:281
+msgid "Create your first note to save prompts, ideas, or workflow tips."
+msgstr ""
+"Создайте свою первую заметку, чтобы сохранять промпты, идеи или советы по "
+"воркфлоу."
+
+#: .\templates\library\note\list.html:284
+msgid "Create your first note"
+msgstr "Создать свою первую заметку"
+
+#: .\templates\library\note\partials\search.html:13
+msgid ""
+"Search by title, content, prompt, or model name<br>Press <kbd>/</kbd> to "
+"focus"
+msgstr ""
+"Поиск по заголовку, содержимому, промпту или названию модели<br>Нажмите "
+"<kbd>/</kbd> для фокуса"
+
+#: .\templates\library\note\partials\search.html:23
+msgid "Search title, content, prompt..."
+msgstr "Поиск по заголовку, содержимому, промпту..."
+
+#: .\templates\library\note\partials\search.html:51
+msgid "All categories"
+msgstr "Все категории"

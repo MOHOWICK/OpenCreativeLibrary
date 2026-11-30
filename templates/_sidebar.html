@@ -1,0 +1,117 @@
+{% load i18n %}
+{% with view_name=request.resolver_match.view_name app_name=request.resolver_match.app_name %}
+<aside class="sidebar border-end col-md-3 col-lg-2 p-0 bg-body-tertiary">
+  <div class="offcanvas-md offcanvas-end bg-body-tertiary h-100" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+    <div class="offcanvas-header border-bottom py-3">
+      <h5 class="offcanvas-title d-flex align-items-center gap-2 fs-6 fw-semibold" id="sidebarMenuLabel">
+        <span class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-2" style="width: 28px; height: 28px;">
+          <i class="fa-solid fa-images small" aria-hidden="true"></i>
+        </span>
+        <span>OpenCreativeLibrary</span>
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="{% trans 'Close' %}"></button>
+    </div>
+    <div class="offcanvas-body d-md-flex flex-column p-3 overflow-y-auto h-100 w-100">
+      {% if user.is_authenticated %}
+        <ul class="nav nav-pills flex-column gap-1">
+          <li class="nav-item">
+            <a
+              class="nav-link d-flex align-items-center gap-2 rounded-3 {% if view_name == 'index' %}active{% else %}link-body-emphasis{% endif %}"
+              {% if view_name == 'index' %}aria-current="page"{% endif %}
+              href="{% url 'index' %}"
+            >
+              <i class="fa-solid fa-house fa-fw {% if view_name != 'index' %}text-body-secondary{% endif %}" aria-hidden="true"></i>
+              <span>{% trans 'Overview' %}</span>
+            </a>
+          </li>
+        </ul>
+        <div class="px-3 mt-4 mb-2 text-body-secondary text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+          {% trans 'Library' %}
+        </div>
+        <ul class="nav nav-pills flex-column gap-1 mb-auto">
+          <li class="nav-item">
+            <a
+              class="nav-link d-flex align-items-center gap-2 rounded-3 {% if view_name == 'library:index' or 'artwork' in view_name %}active{% else %}link-body-emphasis{% endif %}"
+              {% if view_name == 'library:index' or 'artwork' in view_name %}aria-current="page"{% endif %}
+              href="{% url 'library:index' %}"
+            >
+              <i class="fa-solid fa-images fa-fw {% if view_name != 'library:index' and 'artwork' not in view_name %}text-body-secondary{% endif %}" aria-hidden="true"></i>
+              <span>{% trans "Artworks" %}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link d-flex align-items-center gap-2 rounded-3 {% if 'gallery' in view_name %}active{% else %}link-body-emphasis{% endif %}"
+              {% if 'gallery' in view_name %}aria-current="page"{% endif %}
+              href="{% url 'library:gallery_list' %}"
+            >
+              <i class="fa-solid fa-folder-open fa-fw {% if 'gallery' not in view_name %}text-body-secondary{% endif %}" aria-hidden="true"></i>
+              <span>{% trans "Galleries" %}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link d-flex align-items-center gap-2 rounded-3 {% if 'note' in view_name %}active{% else %}link-body-emphasis{% endif %}"
+              {% if 'note' in view_name %}aria-current="page"{% endif %}
+              href="{% url 'library:note_list' %}"
+            >
+              <i class="fa-solid fa-book-bookmark fa-fw {% if 'note' not in view_name %}text-body-secondary{% endif %}" aria-hidden="true"></i>
+              <span>{% trans "Notes" %}</span>
+            </a>
+          </li>
+        </ul>
+        <div class="pt-3 mt-3 border-top">
+          <ul class="nav nav-pills flex-column gap-1">
+            <li class="nav-item">
+              <a
+                class="nav-link d-flex align-items-center gap-2 rounded-3 {% if 'settings' in view_name %}active{% else %}link-body-emphasis{% endif %}"
+                href="{% url 'accounts:settings' %}"
+              >
+                <i class="fa-solid fa-user-gear fa-fw {% if 'settings' not in view_name %}text-body-secondary{% endif %}" aria-hidden="true"></i>
+                <span>{% trans 'Settings' %}</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <form
+                method="POST"
+                action="{% url 'accounts:logout' %}"
+                data-confirm="{% trans 'Are you leaving already? So fast?' %}"
+                onsubmit="return confirm(this.dataset.confirm);"
+              >
+                {% csrf_token %}
+                <button type="submit" class="nav-link text-danger d-flex align-items-center gap-2 rounded-3 w-100 text-start">
+                  <i class="fa-solid fa-right-from-bracket fa-fw" aria-hidden="true"></i>
+                  <span>{% trans 'Sign out' %}</span>
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      {% else %}
+        <div class="d-flex flex-column justify-content-center align-items-center text-center my-auto p-3">
+          <div
+            class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary border border-primary-subtle rounded-3 mb-3"
+            style="width: 44px; height: 44px;"
+          >
+            <i class="fa-solid fa-layer-group fs-5" aria-hidden="true"></i>
+          </div>
+          
+          <h6 class="fw-semibold mb-1">{% trans "Welcome" %}</h6>
+          <p class="text-body-secondary small mb-3">
+            {% trans "Sign in to manage your artworks, galleries, and notes." %}
+          </p>
+
+          <div class="d-grid gap-2 w-100">
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm rounded-3 py-2 fw-medium">
+              <i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>{% trans "Sign in" %}
+            </a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-outline-secondary btn-sm rounded-3 py-2">
+              <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>{% trans "Sign up" %}
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</aside>
+{% endwith %}

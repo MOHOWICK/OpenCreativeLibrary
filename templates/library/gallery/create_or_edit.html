@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="mb-3">
+      <a href="{% url 'library:gallery_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{% trans "Back to galleries" %}
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm bg-body-tertiary">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">{{ title }}</h1>
+
+        <!-- Блок живого предпросмотра бейджа -->
+        <div class="p-3 mb-4 rounded bg-body border text-center">
+          <div class="small text-body-secondary mb-2">{% trans "Badge preview" %}</div>
+          <span id="badge-preview" class="badge rounded-pill fs-6 fw-medium">
+            <i class="fa-solid fa-folder me-1" aria-hidden="true"></i>
+            <span id="badge-preview-text">{{ form.name.value|default:_("Gallery Name") }}</span>
+          </span>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label for="{{ form.name.id_for_label }}" class="form-label small fw-medium">
+              {{ form.name.label }}
+            </label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <div class="invalid-feedback d-block">{{ form.name.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.description.id_for_label }}" class="form-label small fw-medium">
+              {{ form.description.label }}
+            </label>
+            {{ form.description }}
+            {% if form.description.errors %}
+              <div class="invalid-feedback d-block">{{ form.description.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <label for="{{ form.color.id_for_label }}" class="form-label small fw-medium">
+                {{ form.color.label }}
+              </label>
+              {{ form.color }}
+            </div>
+
+            <div class="col-6">
+              <label for="{{ form.style.id_for_label }}" class="form-label small fw-medium">
+                {{ form.style.label }}
+              </label>
+              {{ form.style }}
+            </div>
+          </div>
+
+          <div class="mb-4 p-2 px-3 rounded bg-body border">
+            <div class="form-check mb-0">
+              {{ form.hidden_cover }}
+              <label class="form-check-label small fw-medium" for="{{ form.hidden_cover.id_for_label }}">
+                <i class="fa-solid fa-eye-slash me-1 text-body-secondary"></i>{% trans "Hide cover preview" %}
+              </label>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'library:gallery_list' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="fa-solid fa-check me-1" aria-hidden="true"></i>{% trans "Save" %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const nameInput = document.getElementById('{{ form.name.id_for_label }}');
+    const colorSelect = document.getElementById('id_gallery_color');
+    const styleSelect = document.getElementById('id_gallery_style');
+    const previewBadge = document.getElementById('badge-preview');
+    const previewText = document.getElementById('badge-preview-text');
+    const defaultLabel = "{% trans 'Gallery Name' %}";
+
+    function updateBadgePreview() {
+      const color = colorSelect.value || 'secondary';
+      const style = styleSelect.value || 'subtle_border';
+      const name = nameInput.value.trim() || defaultLabel;
+
+      previewText.textContent = name;
+      previewBadge.className = 'badge rounded-pill fs-6 fw-medium';
+
+      if (style === 'solid') {
+        previewBadge.classList.add(`text-bg-${color}`);
+      } else if (style === 'subtle') {
+        previewBadge.classList.add(`bg-${color}-subtle`, `text-${color}-emphasis`);
+      } else {
+        previewBadge.classList.add(`bg-${color}-subtle`, `text-${color}-emphasis`, 'border', `border-${color}-subtle`);
+      }
+    }
+
+    nameInput.addEventListener('input', updateBadgePreview);
+    colorSelect.addEventListener('change', updateBadgePreview);
+    styleSelect.addEventListener('change', updateBadgePreview);
+    updateBadgePreview();
+  });
+</script>
+{% endblock %}

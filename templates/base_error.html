@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-4 my-auto">
+  <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+    <div class="card border shadow-sm rounded-4 overflow-hidden text-center">
+      <div class="bg-black">
+        <img
+          src="{% static image_path %}"
+          alt="{{ error_code }} — {{ error_title }}"
+          class="img-fluid w-100"
+          style="max-height: 360px; object-fit: contain;"
+        >
+      </div>
+
+      <div class="card-body p-4">
+        <h1 class="h5 fw-bold mb-2">{{ error_title }}</h1>
+        <p class="small text-body-secondary mb-4">
+          {{ error_description }}
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="history.back()">
+            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{% trans "Go back" %}
+          </button>
+          <a href="{% url 'index' %}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="fa-solid fa-house me-1" aria-hidden="true"></i>{% trans "Back to overview" %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

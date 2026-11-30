@@ -43,6 +43,7 @@ htmlcov/
 .coverage
 .coverage.*
 .cache
+*.djcache
 nosetests.xml
 coverage.xml
 *.cover
@@ -59,6 +60,7 @@ cover/
 # Django stuff:
 *.log
 local_settings.py
+*.sqlite3
 db.sqlite3
 db.sqlite3-journal
 
@@ -221,3 +223,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Custom
+.data/media/originals/**/*
+.data/media/thumbs/**/*
+.data/cache/**/*
+!.data/.gitkeep
+!.data/cache/.gitkeep
+!.data/media/originals/.gitkeep
+!.data/media/thumbs/.gitkeep

@@ -1,0 +1,70 @@
+{% load i18n %}
+<form method="get" class="card border-0 shadow-sm bg-body-tertiary mb-4">
+  <div class="card-body p-3">
+    <div class="row g-2 align-items-center">
+      <!-- 1. Поисковая строка -->
+      <div class="col-12 col-lg-5">
+        <div class="input-group input-group-sm">
+          <span
+            class="input-group-text bg-body border-end-0 {% if current_q %}border-primary text-primary{% else %}text-body-secondary{% endif %}"
+            data-bs-toggle="tooltip"
+            data-bs-placement="bottom"
+            data-bs-html="true"
+            data-bs-title="{% trans 'Search by title, content, prompt, or model name<br>Press <kbd>/</kbd> to focus' %}"
+            style="cursor: help;"
+          >
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </span>
+          <input
+            type="search"
+            name="q"
+            value="{{ current_q }}"
+            class="form-control border-start-0 {% if current_q %}border-primary{% endif %}"
+            placeholder="{% trans 'Search title, content, prompt...' %}"
+          >
+        </div>
+      </div>
+
+      <!-- 2. Выбор модели -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <select
+          name="model"
+          class="form-select form-select-sm {% if current_model %}border-primary fw-medium{% endif %}"
+          aria-label="{% trans 'Model' %}"
+          onchange="this.form.requestSubmit()"
+        >
+          <option value="">{% trans "All models" %}</option>
+          {% for m in available_models %}
+            <option value="{{ m }}" {% if current_model == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- 3. Выбор категории -->
+      <div class="col-6 col-md-2">
+        <select
+          name="category"
+          class="form-select form-select-sm {% if current_category %}border-primary fw-medium{% endif %}"
+          aria-label="{% trans 'Category' %}"
+          onchange="this.form.requestSubmit()"
+        >
+          <option value="">{% trans "All categories" %}</option>
+          {% for val, label in categories %}
+            <option value="{{ val }}" {% if current_category == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-sm btn-primary w-100">
+          <i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>{% trans "Search" %}
+        </button>
+        {% if current_q or current_category or current_model %}
+          <a href="{% url 'library:note_list' %}" class="btn btn-sm btn-outline-secondary" title="{% trans 'Reset' %}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</form>

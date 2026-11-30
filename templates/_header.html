@@ -1,0 +1,174 @@
+{% load i18n %}
+<header class="navbar sticky-top bg-dark bg-opacity-75 border-bottom border-secondary border-opacity-25 py-2 px-3 shadow-sm" style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);" data-bs-theme="dark">
+  <div class="container-fluid px-0">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold text-white me-auto" href="{% url 'index' %}">
+      <span class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-2" style="width: 32px; height: 32px;">
+        <i class="fa-solid fa-images fs-6" aria-hidden="true"></i>
+      </span>
+      <span>OpenCreativeLibrary</span>
+    </a>
+    <ul class="navbar-nav flex-row align-items-center ms-auto gap-1">
+      {% if user.is_authenticated and user.is_staff %}
+      <li
+        class="nav-item"
+        data-bs-toggle="tooltip"
+        data-bs-trigger="hover"
+        data-bs-placement="bottom"
+        data-bs-title="{% trans 'Admin panel' %}"
+      >
+        <a
+          href="{% url 'admin:index' %}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline-light btn-sm border-0 rounded-circle d-inline-flex align-items-center justify-content-center"
+          style="width: 36px; height: 36px;"
+          aria-label="{% trans 'Admin panel' %}"
+        >
+          <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+        </a>
+      </li>
+      {% endif %}
+
+      <li
+        class="nav-item"
+        data-bs-toggle="tooltip"
+        data-bs-trigger="hover"
+        data-bs-placement="bottom"
+        data-bs-title="{% trans 'Select theme' %}"
+      >
+        <button
+          type="button"
+          class="btn btn-outline-light btn-sm border-0 rounded-circle d-inline-flex align-items-center justify-content-center"
+          style="width: 36px; height: 36px;"
+          data-bs-toggle="modal"
+          data-bs-target="#themeModal"
+          aria-label="{% trans 'Select theme' %}"
+        >
+          <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+        </button>
+      </li>
+
+      <li
+        class="nav-item"
+        data-bs-toggle="tooltip"
+        data-bs-trigger="hover"
+        data-bs-placement="bottom"
+        data-bs-title="{% trans 'Language' %}"
+      >
+        <button
+          type="button"
+          class="btn btn-outline-light btn-sm border-0 rounded-circle d-inline-flex align-items-center justify-content-center"
+          style="width: 36px; height: 36px;"
+          data-bs-toggle="modal"
+          data-bs-target="#languageModal"
+          aria-label="{% trans 'Language' %}"
+        >
+          <i class="fa-solid fa-language" aria-hidden="true"></i>
+        </button>
+      </li>
+
+      <li class="nav-item d-md-none">
+        <button
+          class="btn btn-outline-light btn-sm border-0 rounded-2 d-inline-flex align-items-center justify-content-center"
+          style="width: 36px; height: 36px;"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#sidebarMenu"
+          aria-controls="sidebarMenu"
+          aria-expanded="false"
+          aria-label="{% trans 'Toggle navigation' %}"
+        >
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </li>
+    </ul>
+  </div>
+</header>
+
+
+<div class="modal fade" id="languageModal" tabindex="-1" aria-labelledby="languageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="languageModalLabel">{% trans 'Language' %}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="{% url 'set_language' %}" method="post" class="d-grid gap-2">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ request.get_full_path }}">
+
+          {% get_current_language as LANGUAGE_CODE %}
+          {% get_available_languages as LANGUAGES %}
+          {% get_language_info_list for LANGUAGES as languages %}
+
+          {% for language in languages %}
+            <button
+              type="submit"
+              name="language"
+              value="{{ language.code }}"
+              class="btn d-flex justify-content-between align-items-center text-start {% if language.code == LANGUAGE_CODE %}btn-primary{% else %}btn-outline-secondary border-0{% endif %}"
+            >
+              <span>
+                <span class="fw-medium text-capitalize">{{ language.name_local }}</span>
+                <small class="opacity-75 ms-1">({{ language.code|upper }})</small>
+              </span>
+              {% if language.code == LANGUAGE_CODE %}
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+              {% endif %}
+            </button>
+          {% endfor %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="themeModal" tabindex="-1" aria-labelledby="themeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="themeModalLabel">{% trans "Select theme" %}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-grid gap-2" id="theme-switcher-buttons">
+          <button
+            type="button"
+            class="btn d-flex justify-content-between align-items-center text-start btn-outline-secondary border-0 text-body"
+            data-bs-theme-value="light"
+          >
+            <span>
+              <i class="fa-solid fa-sun me-2 text-warning" aria-hidden="true"></i>
+              <span class="fw-medium">{% trans "Light" %}</span>
+            </span>
+            <i class="fa-solid fa-check theme-check-icon d-none" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="btn d-flex justify-content-between align-items-center text-start btn-outline-secondary border-0 text-body"
+            data-bs-theme-value="dark"
+          >
+            <span>
+              <i class="fa-solid fa-moon me-2 text-info" aria-hidden="true"></i>
+              <span class="fw-medium">{% trans "Dark" %}</span>
+            </span>
+            <i class="fa-solid fa-check theme-check-icon d-none" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="btn d-flex justify-content-between align-items-center text-start btn-outline-secondary border-0 text-body"
+            data-bs-theme-value="auto"
+          >
+            <span>
+              <i class="fa-solid fa-circle-half-stroke me-2 text-secondary" aria-hidden="true"></i>
+              <span class="fw-medium">{% trans "System" %}</span>
+            </span>
+            <i class="fa-solid fa-check theme-check-icon d-none" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

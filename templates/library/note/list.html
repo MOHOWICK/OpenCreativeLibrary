@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% load i18n markdown_extras %}
+{% block content %}
+<style>
+  .note-preview-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .note-markdown-body h1, .note-markdown-body h2, .note-markdown-body h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .note-markdown-body h1:first-child, .note-markdown-body h2:first-child, .note-markdown-body h3:first-child {
+    margin-top: 0;
+  }
+  .note-markdown-body p:last-child, .note-markdown-body ul:last-child {
+    margin-bottom: 0;
+  }
+  .note-markdown-body table {
+    width: 100%;
+    margin: 0.75rem 0;
+    font-size: 0.875rem;
+    border-collapse: collapse;
+  }
+  .note-markdown-body th, .note-markdown-body td {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--bs-border-color);
+  }
+  .note-markdown-body th {
+    background-color: var(--bs-tertiary-bg);
+  }
+  .note-markdown-body pre {
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  }
+</style>
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom">
+  <div class="d-flex align-items-center gap-3">
+    <div
+      class="d-inline-flex align-items-center justify-content-center bg-warning bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
+      style="width: 42px; height: 42px;"
+    >
+      <i class="fa-solid fa-book-bookmark fs-5" aria-hidden="true"></i>
+    </div>
+    <div>
+      <h1 class="h4 fw-bold mb-0">{% trans "Generation Notes" %}</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <p class="small text-body-secondary mb-0">{% trans "Prompts, workflows, and model cheat sheets" %}</p>
+        {% if is_paginated %}
+          <span class="badge bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis rounded-pill">
+            {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=paginator.count %}{{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
+          </span>
+          {% if page_obj.number > 1 %}
+            <span class="badge bg-primary-subtle border border-primary-subtle text-primary-emphasis rounded-pill">
+              {% blocktrans with current=page_obj.number total=page_obj.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+            </span>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="d-flex gap-2 ms-md-auto">
+    {% if is_paginated and page_obj.number > 1 %}
+      <a href="{% querystring page=1 %}" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-angles-left me-1" aria-hidden="true"></i>{% trans "First page" %}
+      </a>
+    {% endif %}
+    <a href="{% url 'library:note_create' %}" class="btn btn-sm btn-primary px-3 shadow-sm">
+      <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{% trans "New Note" %}
+    </a>
+  </div>
+</div>
+
+{% include "library/note/partials/search.html" %}
+{% if notes %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    {% for note in notes %}
+      <div class="col">
+        <div class="card h-100 border-0 shadow-sm bg-body-tertiary {% if note.is_pinned %}border-top border-primary border-3{% endif %}">
+          <div class="card-body p-3 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <div class="d-flex flex-wrap align-items-center gap-1">
+                <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis fw-medium">{{ note.get_category_display }}</span>
+                {% if note.model_name %}
+                  <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis fw-normal">
+                    <i class="fa-solid fa-microchip me-1 opacity-75"></i>{{ note.model_name }}
+                  </span>
+                {% endif %}
+              </div>
+              {% if note.is_pinned %}
+                <i class="fa-solid fa-thumbtack text-primary small" title="{% trans 'Pinned' %}"></i>
+              {% endif %}
+            </div>
+
+            <h2 class="h6 fw-bold mb-2">
+              <a
+                href="#"
+                class="text-body text-decoration-none"
+                data-bs-toggle="modal"
+                data-bs-target="#viewNoteModal-{{ note.pk }}"
+              >
+                {{ note.title }}
+              </a>
+            </h2>
+            {% if note.content %}
+              <p class="small text-body-secondary mb-3 note-preview-clamp">{{ note.content|markdown_plain|truncatechars:180 }}</p>
+            {% elif note.positive_prompt %}
+              <p class="small font-monospace text-body-secondary mb-3 note-preview-clamp" style="font-size: 0.78rem;">{{ note.positive_prompt|truncatechars:160 }}</p>
+            {% endif %}
+            <div class="mt-auto pt-2 border-top border-opacity-25 d-flex justify-content-between align-items-center gap-2">
+              <div class="btn-group btn-group-sm">
+                {% if note.positive_prompt %}
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-success"
+                    style="font-size: 0.75rem;"
+                    data-copy="{{ note.positive_prompt }}"
+                    title="{% trans 'Copy Positive Prompt' %}"
+                  >
+                    <i class="fa-regular fa-copy me-1" aria-hidden="true"></i><span>Pos</span>
+                  </button>
+                {% endif %}
+                {% if note.negative_prompt %}
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    style="font-size: 0.75rem;"
+                    data-copy="{{ note.negative_prompt }}"
+                    title="{% trans 'Copy Negative Prompt' %}"
+                  >
+                    <i class="fa-regular fa-copy me-1" aria-hidden="true"></i><span></span>Neg</span>
+                  </button>
+                {% endif %}
+              </div>
+              <div class="d-flex align-items-center gap-1">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-link text-primary p-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#viewNoteModal-{{ note.pk }}"
+                  title="{% trans 'Read note' %}"
+                  aria-label="{% trans 'Read note' %}"
+                >
+                  <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                </button>
+                <a
+                  href="{% url 'library:note_edit' note.pk %}"
+                  class="btn btn-sm btn-link text-body-secondary p-1"
+                  title="{% trans 'Edit' %}"
+                  aria-label="{% trans 'Edit' %}"
+                >
+                  <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-link text-danger p-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteNoteModal-{{ note.pk }}"
+                  title="{% trans 'Delete' %}"
+                  aria-label="{% trans 'Delete' %}"
+                >
+                  <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="viewNoteModal-{{ note.pk }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content bg-body border-0 shadow">
+            <div class="modal-header border-bottom border-opacity-25">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
+                    {{ note.get_category_display }}
+                  </span>
+                  {% if note.model_name %}
+                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">
+                      <i class="fa-solid fa-microchip me-1"></i>{{ note.model_name }}
+                    </span>
+                  {% endif %}
+                </div>
+                <h5 class="modal-title fw-bold">{{ note.title }}</h5>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+            </div>
+
+            <div class="modal-body p-4 d-flex flex-column gap-3">
+              {% if note.content %}
+                <div class="note-markdown-body">{{ note.content|markdown }}</div>
+              {% endif %}
+              {% if note.positive_prompt %}
+                <div class="p-3 rounded bg-body-tertiary border">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-success text-uppercase" style="font-size: 0.72rem;">Positive Prompt</span>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-success py-0 px-2"
+                      data-copy="{{ note.positive_prompt }}"
+                    >
+                      <i class="fa-regular fa-copy me-1" aria-hidden="true"></i><span>{% trans "Copy" %}</span>
+                    </button>
+                  </div>
+                  <div class="small font-monospace text-body" style="user-select: all;">{{ note.positive_prompt }}</div>
+                </div>
+              {% endif %}
+              {% if note.negative_prompt %}
+                <div class="p-3 rounded bg-body-tertiary border">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-danger text-uppercase" style="font-size: 0.72rem;">Negative Prompt</span>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger py-0 px-2"
+                      data-copy="{{ note.negative_prompt }}"
+                    >
+                      <i class="fa-regular fa-copy me-1" aria-hidden="true"></i><span>{% trans "Copy" %}</span>
+                    </button>
+                  </div>
+                  <div class="small font-monospace text-body" style="user-select: all;">{{ note.negative_prompt }}</div>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="modal-footer border-top border-opacity-25 justify-content-between">
+              <span class="small text-body-secondary">
+                {% trans "Updated:" %} {{ note.updated_at|date:"d M Y, H:i" }}
+              </span>
+              <div class="d-flex gap-2">
+                <a href="{% url 'library:note_edit' note.pk %}" class="btn btn-sm btn-primary px-3">
+                  <i class="fa-solid fa-pen me-1"></i>{% trans "Edit" %}
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">
+                  {% trans "Close" %}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal fade" id="deleteNoteModal-{{ note.pk }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content">
+            <div class="modal-header py-2">
+              <h5 class="modal-title fs-6 text-danger">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>{% trans "Delete note?" %}
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+            </div>
+            <div class="modal-body small">
+              {% blocktrans with title=note.title %}Delete note <strong>"{{ title }}"</strong>?{% endblocktrans %}
+            </div>
+            <div class="modal-footer py-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+              <form action="{% url 'library:note_delete' note.pk %}" method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">{% trans "Delete" %}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% include "_pagination.html" %}
+{% else %}
+  <div class="card border-0 shadow-sm bg-body-tertiary text-center py-5">
+    <div class="card-body">
+      <i class="fa-solid fa-note-sticky fa-3x text-body-secondary opacity-50 mb-3" aria-hidden="true"></i>
+      <h2 class="h5">{% trans "No notes found." %}</h2>
+      <p class="text-body-secondary small mb-3">
+        {% trans "Create your first note to save prompts, ideas, or workflow tips." %}
+      </p>
+      <a href="{% url 'library:note_create' %}" class="btn btn-sm btn-primary px-3">
+        <i class="fa-solid fa-folder-plus me-1" aria-hidden="true"></i>{% trans "Create your first note" %}
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

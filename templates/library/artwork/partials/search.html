@@ -1,0 +1,127 @@
+{% load i18n %}
+<div class="card border-0 shadow-sm mb-4 bg-body-tertiary">
+  <div class="card-body p-2 p-md-3">
+    <form method="GET" id="search-form">
+      <div class="row g-2 align-items-center">
+        
+        <!-- 1. Поисковая строка с подсказкой и счётчиком результатов внутри -->
+        <div class="col-12 col-lg-5">
+          <div class="input-group input-group-sm">
+            <span
+              class="input-group-text bg-body border-end-0 {% if current_q %}border-primary text-primary{% else %}text-body-secondary{% endif %}"
+              data-bs-toggle="tooltip"
+              data-bs-placement="bottom"
+              data-bs-html="true"
+              data-bs-title="{% trans 'Search in prompts:<br>• Separate tags with commas<br>• Use <code>-tag</code> to exclude<br>• Press <kbd>/</kbd> to focus' %}"
+              style="cursor: help;"
+            >
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </span>
+
+            <input
+              type="search"
+              name="q"
+              id="main-search-input"
+              value="{{ current_q }}"
+              class="form-control form-select-sm border-start-0 {% if current_q %}border-primary{% endif %}"
+              placeholder="{% trans 'Tags: 1girl, blue eyes, -hat...' %}"
+              aria-label="{% trans 'Search' %}"
+            >
+          </div>
+        </div>
+
+        <!-- 2. Выбор модели -->
+        <div class="col-6 col-md-4 col-lg-3">
+          <select
+            name="model"
+            class="form-select form-select-sm {% if current_model %}border-primary fw-medium{% endif %}"
+            aria-label="{% trans 'Model' %}"
+            onchange="submitCleanForm(this.form)"
+          >
+            <option value="">{% trans "All models" %}</option>
+            {% for m in models %}
+              <option value="{{ m }}" {% if m == current_model %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- 3. Выбор галереи -->
+        <div class="col-6 col-md-4 col-lg-2">
+          <select
+            name="gallery"
+            class="form-select form-select-sm {% if current_gallery %}border-primary fw-medium{% endif %}"
+            aria-label="{% trans 'Gallery' %}"
+            onchange="submitCleanForm(this.form)"
+          >
+            <option value="">{% trans "All galleries" %}</option>
+            {% for gal in galleries %}
+              <option value="{{ gal.id }}" {% if gal.id|stringformat:"s" == current_gallery %}selected{% endif %}>
+                {{ gal.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- 4. Кнопки действия (Найти + Сброс при необходимости) -->
+        <div class="col-12 col-md-4 col-lg-2 d-flex gap-1">
+          <button type="submit" class="btn btn-sm btn-primary w-100">
+            <i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>{% trans "Search" %}
+          </button>
+          {% if current_q or current_model or current_gallery %}
+          <a href="{% url 'library:index' %}" class="btn btn-sm btn-outline-secondary" title="{% trans 'Reset' %}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </div>
+  {% if current_q or current_model or current_gallery %}
+    <div class="card-footer py-2 px-3 bg-body-secondary bg-opacity-50 border-top d-flex flex-wrap justify-content-center align-items-center gap-2 small">
+      <span class="text-body-secondary">
+        {% trans "Found:" %} <strong class="text-body">{{ paginator.count }}</strong>
+      </span>
+
+      <a href="{% url 'library:index' %}" class="text-decoration-none text-danger fw-medium">
+        <i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i>{% trans "Reset filters" %}
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+  function cleanEmptyFields(form) {
+    form.querySelectorAll('input, select').forEach(el => {
+      if (!el.value.trim()) {
+        el.disabled = true;
+      }
+    });
+  }
+
+  function submitCleanForm(form) {
+    cleanEmptyFields(form);
+    form.submit();
+  }
+
+  document.getElementById('search-form').addEventListener('submit', function() {
+    cleanEmptyFields(this);
+  });
+  document.getElementById('main-search-input').addEventListener('keydown', function(e) {
+    if (e.code === 'Escape') {
+      this.blur();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (
+      e.code === 'Slash' &&
+      !e.ctrlKey && !e.metaKey && !e.altKey &&
+      !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)
+    ) {
+      e.preventDefault();
+      const searchInput = document.getElementById('main-search-input');
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+</script>
