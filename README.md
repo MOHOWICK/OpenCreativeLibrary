@@ -1,5 +1,5 @@
 # OpenCreativeLibrary 📸
-[![Version](https://img.shields.io/github/v/release/MOHOWICK/OpenCreativeLibrary?include_prereleases&label=version&color=blue)](https://github.com/MOHOWICK/OpenCreativeLibrary/releases)
+[![Version](https://img.shields.io/github/v/release/MOHOWICK/OpenCreativeLibrary?include_releases&label=version&color=blue)](https://github.com/MOHOWICK/OpenCreativeLibrary/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/downloads/)
 [![Django](https://img.shields.io/badge/django-6.1.3-green.svg)](https://www.djangoproject.com/)
