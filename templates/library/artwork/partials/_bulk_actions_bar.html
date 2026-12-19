@@ -95,7 +95,8 @@
             {% else %}
               <div class="p-2 text-center">
                 <div class="small text-body-secondary mb-2">У вас пока нет ни одной галереи</div>
-                <a href="{% url 'gallery_create' %}" class="btn btn-sm btn-primary rounded-pill w-100 fw-medium">
+                <a href="{% url 'library:gallery_create' %}"
+                   class="btn btn-sm btn-primary rounded-pill w-100 fw-medium">
                   <i class="fa-solid fa-folder-plus me-1" aria-hidden="true"></i>Создать галерею
                 </a>
               </div>
