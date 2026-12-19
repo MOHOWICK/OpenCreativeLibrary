@@ -1,0 +1,25 @@
+{% if messages %}
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    {% for message in messages %}
+      <div class="toast border-0 shadow-lg text-bg-{{ message.tags|default:'info' }}">
+        <div class="toast-header border-bottom-0">
+          {% if "success" in message.tags %}
+            <i class="fa-solid fa-circle-check text-success me-2" aria-hidden="true"></i>
+            <strong class="me-auto">Успех</strong>
+          {% elif "danger" in message.tags %}
+            <i class="fa-solid fa-circle-exclamation text-danger me-2" aria-hidden="true"></i>
+            <strong class="me-auto">Ошибка</strong>
+          {% elif "warning" in message.tags %}
+            <i class="fa-solid fa-triangle-exclamation text-warning me-2" aria-hidden="true"></i>
+            <strong class="me-auto">Предупреждение</strong>
+          {% else %}
+            <i class="fa-solid fa-circle-info text-info me-2" aria-hidden="true"></i>
+            <strong class="me-auto">Информация</strong>
+          {% endif %}
+          <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body">{{ message }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

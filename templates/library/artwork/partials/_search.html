@@ -1,0 +1,114 @@
+<div class="card border-0 shadow-sm mb-4 bg-body-tertiary">
+  <form method="get" id="search-form" class="card-body p-2 p-md-3" role="search" data-storage-key="arts">
+    <div class="row g-2 align-items-end">
+      {# 1. Поисковая строка  #}
+      <div class="col-12">
+        <div class="input-group input-group-sm">
+          <span id="search-addon"
+                class="input-group-text bg-body border-end-0 rounded-start-3 {% if current_q %}border-primary text-primary{% else %}text-body-secondary{% endif %}"
+                data-bs-toggle="tooltip"
+                data-bs-placement="bottom"
+                data-bs-html="true"
+                data-bs-title="Поиск по промптам:<br>• Теги разделяйте запятыми<br>• <code>-тег</code> — исключить из результатов<br>• <code>/</code> — перейти к поиску"
+                style="cursor: help">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </span>
+          <input type="search"
+                 name="q"
+                 id="search-input"
+                 value="{{ current_q }}"
+                 class="form-control border-start-0 {% if current_q %}border-primary{% endif %}"
+                 placeholder="Теги: 1girl, blue eyes, -hat..."
+                 aria-label="Поиск"
+                 aria-describedby="search-addon">
+          <button type="submit" class="btn btn-sm btn-primary rounded-end-3">
+            <i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>Поиск
+          </button>
+        </div>
+      </div>
+      {# 2. Выбор модели #}
+      <div class="col-6 col-md-2">
+        <label for="filter-model" class="form-label small text-body-secondary mb-1">Модель</label>
+        <select id="filter-model"
+                name="model"
+                class="form-select form-select-sm rounded-3 {% if current_model %}border-primary fw-medium{% endif %}">
+          <option value="">Все</option>
+          {% for m in models %}
+            <option value="{{ m }}" {% if m == current_model %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {# 3. Выбор галереи #}
+      <div class="col-6 col-md-2">
+        <label for="filter-gallery" class="form-label small text-body-secondary mb-1">Галерея</label>
+        <select id="filter-gallery"
+                name="gallery"
+                class="form-select form-select-sm rounded-3 {% if current_gallery %}border-primary fw-medium{% endif %}">
+          <option value="">Все</option>
+          {% for gal in galleries %}
+            <option value="{{ gal.id }}"
+                    {% if gal.id|stringformat:"s" == current_gallery %}selected{% endif %}>{{ gal.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {# 4. Фильтр видимости #}
+      <div class="col-6 col-md-2">
+        <label for="filter-show" class="form-label small text-body-secondary mb-1">Видимость</label>
+        <select id="filter-show"
+                name="show"
+                class="form-select form-select-sm rounded-3 {% if current_show %}border-primary fw-medium{% endif %}">
+          <option value="" {% if not current_show %}selected{% endif %}>В ленте</option>
+          <option value="hidden" {% if current_show == "hidden" %}selected{% endif %}>Скрытые</option>
+          <option value="all" {% if current_show == "all" %}selected{% endif %}>Все</option>
+        </select>
+      </div>
+      {# 5. Период загрузки #}
+      <div class="col-6 col-md-2">
+        <label for="filter-period" class="form-label small text-body-secondary mb-1">Загружено</label>
+        <select id="filter-period"
+                name="period"
+                class="form-select form-select-sm rounded-3 {% if current_period %}border-primary fw-medium{% endif %}">
+          <option value="" {% if not current_period %}selected{% endif %}>За всё время</option>
+          <option value="today" {% if current_period == "today" %}selected{% endif %}>Сегодня</option>
+          <option value="week" {% if current_period == "week" %}selected{% endif %}>За неделю</option>
+          <option value="month" {% if current_period == "month" %}selected{% endif %}>За месяц</option>
+        </select>
+      </div>
+      {# 6. Возрастной рейтинг #}
+      <div class="col-6 col-md-2">
+        <label for="filter-rating" class="form-label small text-body-secondary mb-1">Рейтинг</label>
+        <select id="filter-rating"
+                name="rating"
+                class="form-select form-select-sm rounded-3 {% if current_rating %}border-primary fw-medium{% endif %}">
+          <option value="" {% if not current_rating %}selected{% endif %}>Все</option>
+          <option value="sfw" {% if current_rating == "sfw" %}selected{% endif %}>Только SFW</option>
+          <option value="nsfw" {% if current_rating == "nsfw" %}selected{% endif %}>Только 18+</option>
+        </select>
+      </div>
+      {# 7. Формат / Ориентация #}
+      <div class="col-6 col-md-2">
+        <label for="filter-aspect" class="form-label small text-body-secondary mb-1">Формат</label>
+        <select id="filter-aspect"
+                name="aspect"
+                class="form-select form-select-sm rounded-3 {% if current_aspect %}border-primary fw-medium{% endif %}">
+          <option value="" {% if not current_aspect %}selected{% endif %}>Любой</option>
+          <option value="portrait" {% if current_aspect == "portrait" %}selected{% endif %}>Вертикальный</option>
+          <option value="landscape" {% if current_aspect == "landscape" %}selected{% endif %}>Горизонтальный</option>
+          <option value="square" {% if current_aspect == "square" %}selected{% endif %}>Квадратный</option>
+        </select>
+      </div>
+    </div>
+  </form>
+  {% if has_active_filters %}
+    <div class="card-footer py-2 px-3 bg-body-secondary bg-opacity-50 border-top d-flex flex-wrap justify-content-center align-items-center gap-2 small">
+      <span class="text-body-secondary">
+        Найдено: <strong class="text-body">{{ paginator.count }}</strong>
+      </span>
+      <a href="{% url 'library:artwork_list' %}"
+         class="text-decoration-none text-danger fw-medium"
+         data-reset-filters>
+        <i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i>Сбросить фильтры
+      </a>
+    </div>
+  {% endif %}
+</div>

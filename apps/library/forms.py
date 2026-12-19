@@ -1,6 +1,5 @@
 from django import forms
 from django.core.validators import FileExtensionValidator
-from django.utils.translation import gettext_lazy as _
 
 from .models import Artwork, Gallery, Note
 
@@ -10,7 +9,7 @@ class BatchUploadForm(forms.Form):
         validators=[
             FileExtensionValidator(
                 allowed_extensions=["png", "jpg", "jpeg"],
-                message=_("Only PNG and JPEG images are allowed."),
+                message="Поддерживаются только изображения в форматах PNG и JPEG.",
             )
         ]
     )
@@ -18,10 +17,10 @@ class BatchUploadForm(forms.Form):
 
 class ArtworkUpdateForm(forms.ModelForm):
     galleries = forms.ModelMultipleChoiceField(
-        queryset=Gallery.objects.none(),
-        widget=forms.CheckboxSelectMultiple,
+        queryset=Gallery.objects.all(),
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input mt-0"}),
         required=False,
-        label=_("Galleries"),
+        label="Галереи",
     )
 
     class Meta:
@@ -33,51 +32,67 @@ class ArtworkUpdateForm(forms.ModelForm):
             "seed",
             "steps",
             "cfg_scale",
+            "is_mature",
+            "is_hidden",
         )
         widgets = {
-            "model_name": forms.TextInput(attrs={"class": "form-control"}),
+            "model_name": forms.TextInput(
+                attrs={
+                    "class": "form-control form-control-sm",
+                    "list": "models-datalist",
+                }
+            ),
             "positive_prompt": forms.Textarea(
                 attrs={
-                    "class": "form-control form-control-sm font-monospace small",
+                    "class": "form-control form-control-sm font-monospace",
                     "rows": 7,
+                    "spellcheck": "false",
                 }
             ),
             "negative_prompt": forms.Textarea(
                 attrs={
-                    "class": "form-control form-control-sm font-monospace small",
+                    "class": "form-control form-control-sm font-monospace",
                     "rows": 5,
+                    "spellcheck": "false",
                 }
             ),
-            "seed": forms.NumberInput(attrs={"class": "form-control font-monospace"}),
-            "steps": forms.NumberInput(attrs={"class": "form-control font-monospace"}),
+            "seed": forms.NumberInput(
+                attrs={"class": "form-control form-control-sm font-monospace"}
+            ),
+            "steps": forms.NumberInput(
+                attrs={"class": "form-control form-control-sm font-monospace"}
+            ),
             "cfg_scale": forms.NumberInput(
-                attrs={"class": "form-control font-monospace", "step": "0.1"}
+                attrs={
+                    "class": "form-control form-control-sm font-monospace",
+                    "step": "0.1",
+                }
+            ),
+            "is_mature": forms.CheckboxInput(
+                attrs={"class": "form-check-input", "role": "switch"}
+            ),
+            "is_hidden": forms.CheckboxInput(
+                attrs={"class": "form-check-input", "role": "switch"}
             ),
         }
 
-    def __init__(self, *args, user=None, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        galleries_field = self.fields.get("galleries")
-        if (
-            isinstance(galleries_field, forms.ModelMultipleChoiceField)
-            and user is not None
-        ):
-            galleries_field.queryset = Gallery.objects.filter(user=user).order_by(
-                "name"
-            )
-            if self.instance and self.instance.pk:
-                self.initial["galleries"] = Gallery.objects.filter(
-                    artworks=self.instance, user=user
-                ).values_list("pk", flat=True)
+        if self.instance.pk:
+            self.fields["galleries"].initial = self.instance.galleries.all()
 
-    def save(self, commit=True):
+        self.available_models = (
+            Artwork.objects.exclude(model_name__isnull=True)
+            .exclude(model_name__exact="")
+            .values_list("model_name", flat=True)
+            .distinct()
+            .order_by("model_name")
+        )
+
+    def save(self, commit: bool = True) -> Artwork:
         artwork = super().save(commit=commit)
-        if commit and "galleries" in self.cleaned_data:
-            selected_galleries = self.cleaned_data["galleries"]
-            other_galleries = Gallery.objects.filter(artworks=artwork).exclude(
-                user=artwork.user
-            )
-            artwork.galleries.set(list(selected_galleries) + list(other_galleries))  # type: ignore
+        if commit:
+            artwork.galleries.set(self.cleaned_data["galleries"])
         return artwork
 
 
@@ -86,13 +101,23 @@ class GalleryForm(forms.ModelForm):
         model = Gallery
         fields = ("name", "description", "color", "style", "hidden_cover")
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control"}),
-            "description": forms.Textarea(attrs={"class": "form-control", "rows": 5}),
+            "name": forms.TextInput(
+                attrs={"class": "form-control form-control-sm rounded-3"}
+            ),
+            "description": forms.Textarea(
+                attrs={"class": "form-control form-control-sm rounded-3", "rows": 5}
+            ),
             "color": forms.Select(
-                attrs={"class": "form-select", "id": "id_gallery_color"}
+                attrs={
+                    "class": "form-select form-select-sm rounded-3",
+                    "id": "id_gallery_color",
+                }
             ),
             "style": forms.Select(
-                attrs={"class": "form-select", "id": "id_gallery_style"}
+                attrs={
+                    "class": "form-select form-select-sm rounded-3",
+                    "id": "id_gallery_style",
+                }
             ),
             "hidden_cover": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
@@ -108,9 +133,7 @@ class GalleryForm(forms.ModelForm):
             if self.instance and self.instance.pk:
                 qs = qs.exclude(pk=self.instance.pk)
             if qs.exists():
-                raise forms.ValidationError(
-                    _("You already have a gallery with this name.")
-                )
+                raise forms.ValidationError("Галерея с таким названием уже существует.")
         return name
 
 
@@ -121,24 +144,50 @@ class NoteForm(forms.ModelForm):
             "title",
             "category",
             "is_pinned",
+            "is_hidden",
             "content",
             "model_name",
             "positive_prompt",
             "negative_prompt",
         ]
         widgets = {
-            "title": forms.TextInput(attrs={"class": "form-control"}),
-            "category": forms.Select(attrs={"class": "form-select"}),
-            "is_pinned": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-            "content": forms.Textarea(attrs={"class": "form-control", "rows": 8}),
+            "title": forms.TextInput(
+                attrs={"class": "form-control form-control-sm rounded-3"}
+            ),
+            "category": forms.Select(
+                attrs={
+                    "class": "form-select form-select-sm rounded-3",
+                    "x-model": "category",
+                }
+            ),
+            "is_pinned": forms.CheckboxInput(
+                attrs={"class": "form-check-input", "role": "switch"}
+            ),
+            "is_hidden": forms.CheckboxInput(
+                attrs={"class": "form-check-input", "role": "switch"}
+            ),
+            "content": forms.Textarea(
+                attrs={"class": "form-control form-control-sm rounded-3", "rows": 8}
+            ),
             "model_name": forms.TextInput(
-                attrs={"class": "form-control", "list": "model-names-list"}
+                attrs={
+                    "class": "form-control form-control-sm rounded-3",
+                    "list": "model-names-list",
+                }
             ),
             "positive_prompt": forms.Textarea(
-                attrs={"class": "form-control", "rows": 7}
+                attrs={
+                    "class": "form-control form-control-sm font-monospace rounded-3",
+                    "rows": 7,
+                    "x-ref": "positive",
+                }
             ),
             "negative_prompt": forms.Textarea(
-                attrs={"class": "form-control", "rows": 5}
+                attrs={
+                    "class": "form-control form-control-sm font-monospace rounded-3",
+                    "rows": 5,
+                    "x-ref": "negative",
+                }
             ),
         }
 

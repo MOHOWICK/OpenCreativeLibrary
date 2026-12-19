@@ -1,0 +1,123 @@
+<div x-data="globalUploader()" @click.window="handleTriggerClick($event)">
+  <input type="file"
+         x-ref="fileInput"
+         class="d-none"
+         accept="image/png,image/jpeg"
+         multiple
+         @change="handleFiles($event.target.files)"
+         aria-label="Загрузить арты">
+  <template x-if="isUploading || isDone">
+    <div class="uploader-toast-anim position-fixed bottom-0 start-50 p-3"
+         style="z-index: 1055;
+                max-width: 380px;
+                width: 100%">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-body p-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="fw-semibold small d-flex align-items-center gap-2">
+              <i class="fa-solid fa-spinner fa-spin text-primary" x-show="isUploading" aria-hidden="true"></i>
+              <i class="fa-solid fa-circle-check text-success" aria-hidden="true" x-show="isDone && errors === 0"></i>
+              <i class="fa-solid fa-triangle-exclamation text-warning"
+                 aria-hidden="true"
+                 x-show="isDone && errors > 0"></i>
+              <span x-show="isUploading">Загрузка артов…</span>
+              <span x-show="isDone && errors === 0">Готово!</span>
+              <span x-show="isDone && errors > 0" x-text="`Загружено с ошибками (${errors})`"></span>
+            </div>
+            <span class="badge text-bg-secondary rounded-pill" x-text="`${completed} / ${total}`"></span>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar progress-bar-striped"
+                 :class="{ 'progress-bar-animated': isUploading, 'bg-success': isDone && errors === 0, 'bg-warning': isDone && errors > 0 }"
+                 :style="`width: ${progressPercent}%`"></div>
+          </div>
+          <div class="text-body-secondary small mt-2" x-show="isDone">Обновление библиотеки…</div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+<script>
+  function globalUploader() {
+    return {
+      isUploading: false,
+      isDone: false,
+      total: 0,
+      completed: 0,
+      errors: 0,
+      uploadUrl: "{% url 'library:artwork_upload' %}",
+      csrfToken: "{{ csrf_token }}",
+
+      get progressPercent() {
+        return this.total > 0 ? Math.round((this.completed / this.total) * 100) : 0;
+      },
+
+      handleTriggerClick(e) {
+        const trigger = e.target.closest('.js-upload-trigger');
+        if (!trigger || this.isUploading) return;
+
+        e.preventDefault();
+        this.$refs.fileInput.value = '';
+        this.$refs.fileInput.click();
+      },
+
+      setTriggersDisabled(disabled) {
+        document.querySelectorAll('.js-upload-trigger').forEach(btn => {
+          btn.disabled = disabled;
+
+          const icon = btn.querySelector('i');
+          if (icon) {
+            if (disabled) {
+              if (!icon.dataset.origClass) {
+                icon.dataset.origClass = icon.className;
+              }
+              icon.className = 'fa-solid fa-spinner fa-spin me-1';
+            } else if (icon.dataset.origClass) {
+              icon.className = icon.dataset.origClass;
+            }
+          }
+        });
+      },
+
+      async handleFiles(fileList) {
+        const allowedTypes = ['image/png', 'image/jpeg'];
+        const files = Array.from(fileList).filter(f => allowedTypes.includes(f.type));
+        if (!files.length) return;
+
+        this.isUploading = true;
+        this.isDone = false;
+        this.total = files.length;
+        this.completed = 0;
+        this.errors = 0;
+        this.setTriggersDisabled(true);
+
+        for (const file of files) {
+          const formData = new FormData();
+          formData.append('file', file);
+
+          try {
+            const response = await fetch(this.uploadUrl, {
+              method: 'POST',
+              headers: {
+                'X-CSRFToken': this.csrfToken
+              },
+              body: formData,
+            });
+            if (!response.ok) this.errors++;
+          } catch {
+            this.errors++;
+          } finally {
+            this.completed++;
+          }
+        }
+
+        this.isUploading = false;
+        this.isDone = true;
+
+        setTimeout(() => {
+          window.location.reload();
+        }, 900);
+      }
+    };
+  }
+</script>

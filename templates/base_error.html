@@ -1,35 +1,57 @@
-{% extends "base.html" %}
-{% load i18n static %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="auto">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f9fa">
+    <title>{% block title %}Ошибка{% endblock %}</title>
+    <script>
+      (() => {
+        const storedTheme = localStorage.getItem('theme') || 'auto';
+        const resolvedTheme = storedTheme === 'auto' ?
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') :
+          storedTheme;
+        document.documentElement.setAttribute('data-bs-theme', resolvedTheme);
 
-{% block content %}
-<div class="row justify-content-center align-items-center py-4 my-auto">
-  <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
-    <div class="card border shadow-sm rounded-4 overflow-hidden text-center">
-      <div class="bg-black">
-        <img
-          src="{% static image_path %}"
-          alt="{{ error_code }} — {{ error_title }}"
-          class="img-fluid w-100"
-          style="max-height: 360px; object-fit: contain;"
-        >
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#212529' : '#f8f9fa');
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/fontawesome.min.css' %}">
+  </head>
+  <body class="bg-body d-flex align-items-center justify-content-center min-vh-100 p-3">
+    <div class="card border-0 shadow-sm bg-body-tertiary rounded-4 overflow-hidden text-center"
+         style="max-width: 480px;
+                width: 100%">
+      <div class="p-3 pb-0">
+        <img src="{% block cat_img %}{% endblock %}"
+             alt="{% block code %}{% endblock %}"
+             class="img-fluid rounded-3 shadow-sm w-100"
+             style="max-height: 340px;
+                    object-fit: cover">
       </div>
-
       <div class="card-body p-4">
-        <h1 class="h5 fw-bold mb-2">{{ error_title }}</h1>
-        <p class="small text-body-secondary mb-4">
-          {{ error_description }}
+        <h1 class="h5 fw-semibold mb-2">
+          {% block heading %}{% endblock %}
+        </h1>
+        <p class="text-body-secondary small mb-4">
+          {% block message %}{% endblock %}
         </p>
-
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="history.back()">
-            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{% trans "Go back" %}
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button"
+                  onclick="history.back()"
+                  class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 fw-medium">
+            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Назад
           </button>
-          <a href="{% url 'index' %}" class="btn btn-primary rounded-pill px-4 shadow-sm">
-            <i class="fa-solid fa-house me-1" aria-hidden="true"></i>{% trans "Back to overview" %}
+          <a href="/" class="btn btn-sm btn-primary rounded-3 px-3 py-2 fw-medium">
+            <i class="fa-solid fa-house me-1" aria-hidden="true"></i>На главную
           </a>
         </div>
       </div>
     </div>
-  </div>
-</div>
-{% endblock %}
+  </body>
+</html>

@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="d-flex flex-wrap flex-md-nowrap gap-3 align-items-center pb-3 mb-4 border-bottom">
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-inline-flex align-items-center justify-content-center bg-secondary bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
+           style="width: 42px;
+                  height: 42px">
+        <i class="fa-solid fa-gear fs-5" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h1 class="h4 fw-bold mb-1">Настройки</h1>
+        <p class="text-body-secondary small mb-0">Настройки отображения, статистики и хранения</p>
+      </div>
+    </div>
+  </div>
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8 col-xxl-6">
+      <form method="post"
+            class="card border-0 shadow-sm bg-body-tertiary rounded-4 overflow-hidden"
+            x-data="settingsForm()">
+        {% csrf_token %}
+        <div class="card-body p-4">
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger d-flex align-items-center gap-2 small rounded-3 py-2 px-3 mb-4">
+              <i class="fa-solid fa-circle-exclamation flex-shrink-0" aria-hidden="true"></i>
+              <div>{{ form.non_field_errors|striptags }}</div>
+            </div>
+          {% endif %}
+          <div class="mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="rounded-3 bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center"
+                    style="width: 32px;
+                           height: 32px">
+                <i class="fa-solid fa-tags small" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h2 class="h6 mb-0 fw-semibold">Исключения для статистики тегов</h2>
+                <div class="text-body-secondary"
+                     style="font-size: 0.78rem">Служебные токены, которые не засоряют облако тегов</div>
+              </div>
+            </div>
+            <div class="d-flex flex-column gap-3">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <label for="{{ form.ignored_positive_tags.id_for_label }}"
+                         class="form-label small fw-medium mb-0">{{ form.ignored_positive_tags.label }}</label>
+                  <button type="button"
+                          class="btn btn-link btn-sm text-decoration-none p-0 text-body-secondary"
+                          style="font-size: 0.78rem"
+                          @click="resetField('posTags', defaultPos)"
+                          title="Вернуть стандартный список положительных тегов">
+                    <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>По умолчанию
+                  </button>
+                </div>
+                <div x-init="$el.querySelector('textarea').setAttribute('x-ref', 'posTags')">
+                  {{ form.ignored_positive_tags }}
+                </div>
+                {% if form.ignored_positive_tags.help_text %}
+                  <div class="form-text small text-body-secondary">{{ form.ignored_positive_tags.help_text }}</div>
+                {% endif %}
+                {% if form.ignored_positive_tags.errors %}
+                  <div class="invalid-feedback d-block small">{{ form.ignored_positive_tags.errors|striptags }}</div>
+                {% endif %}
+              </div>
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <label for="{{ form.ignored_negative_tags.id_for_label }}"
+                         class="form-label small fw-medium mb-0">{{ form.ignored_negative_tags.label }}</label>
+                  <button type="button"
+                          class="btn btn-link btn-sm text-decoration-none p-0 text-body-secondary"
+                          style="font-size: 0.78rem"
+                          @click="resetField('negTags', defaultNeg)"
+                          title="Вернуть стандартный список отрицательных тегов">
+                    <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>По умолчанию
+                  </button>
+                </div>
+                <div x-init="$el.querySelector('textarea').setAttribute('x-ref', 'negTags')">
+                  {{ form.ignored_negative_tags }}
+                </div>
+                {% if form.ignored_negative_tags.help_text %}
+                  <div class="form-text small text-body-secondary">{{ form.ignored_negative_tags.help_text }}</div>
+                {% endif %}
+                {% if form.ignored_negative_tags.errors %}
+                  <div class="invalid-feedback d-block small">{{ form.ignored_negative_tags.errors|striptags }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <hr class="my-4 opacity-10">
+          <div class="mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="rounded-3 bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center"
+                    style="width: 32px;
+                           height: 32px">
+                <i class="fa-solid fa-eye-slash small" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h2 class="h6 mb-0 fw-semibold">Безопасный режим и NSFW</h2>
+                <div class="text-body-secondary"
+                     style="font-size: 0.78rem">Автоматическое размытие чувствительного контента</div>
+              </div>
+            </div>
+            <div class="d-flex flex-column gap-3">
+              <div class="p-3 rounded-3 shadow-sm bg-body d-flex align-items-center justify-content-between gap-3">
+                <div>
+                  <label for="{{ form.show_mature.id_for_label }}"
+                         class="form-check-label fw-medium small d-block"
+                         style="cursor: pointer">{{ form.show_mature.label }}</label>
+                  {% if form.show_mature.help_text %}
+                    <div class="text-body-secondary" style="font-size: 0.78rem;">{{ form.show_mature.help_text }}</div>
+                  {% endif %}
+                  {% if form.show_mature.errors %}
+                    <div class="invalid-feedback d-block small">{{ form.show_mature.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+                <div class="form-check form-switch m-0 fs-5">{{ form.show_mature }}</div>
+              </div>
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <label for="{{ form.mature_tags.id_for_label }}"
+                         class="form-label small fw-medium mb-0">{{ form.mature_tags.label }}</label>
+                  <button type="button"
+                          class="btn btn-link btn-sm text-decoration-none p-0 text-body-secondary"
+                          style="font-size: 0.78rem"
+                          @click="resetField('matureTags', defaultMature)"
+                          title="Вернуть стандартный список mature-тегов">
+                    <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>По умолчанию
+                  </button>
+                </div>
+                <div x-init="$el.querySelector('textarea').setAttribute('x-ref', 'matureTags')">
+                  {{ form.mature_tags }}
+                </div>
+                {% if form.mature_tags.help_text %}
+                  <div class="form-text small text-body-secondary">{{ form.mature_tags.help_text }}</div>
+                {% endif %}
+                {% if form.mature_tags.errors %}
+                  <div class="invalid-feedback d-block small">{{ form.mature_tags.errors|striptags }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <hr class="my-4 opacity-10">
+          <div>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="rounded-3 bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center"
+                      style="width: 32px;
+                             height: 32px">
+                  <i class="fa-solid fa-hard-drive small" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <h2 class="h6 mb-0 fw-semibold">Хранение и оптимизация</h2>
+                  <div class="text-body-secondary"
+                       style="font-size: 0.78rem">Параметры обработки новых загружаемых файлов</div>
+                </div>
+              </div>
+              <span class="badge bg-success bg-opacity-10 text-success fw-medium px-2 py-1"
+                    style="font-size: 0.75rem"
+                    data-bs-toggle="tooltip"
+                    data-bs-title="Файлов в media: {{ media_count }}">
+                <i class="fa-regular fa-images me-1" aria-hidden="true"></i>Media: {{ media_size|filesizeformat }}
+              </span>
+            </div>
+            <div class="d-flex flex-column gap-3">
+              <div class="p-3 rounded-3 shadow-sm bg-body d-flex align-items-center justify-content-between gap-3">
+                <div>
+                  <label for="{{ form.convert_to_jpg.id_for_label }}"
+                         class="form-check-label fw-medium small d-block"
+                         style="cursor: pointer">{{ form.convert_to_jpg.label }}</label>
+                  {% if form.convert_to_jpg.help_text %}
+                    <div class="text-body-secondary" style="font-size: 0.78rem;">
+                      {{ form.convert_to_jpg.help_text }}
+                    </div>
+                  {% endif %}
+                  {% if form.convert_to_jpg.errors %}
+                    <div class="invalid-feedback d-block small">{{ form.convert_to_jpg.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+                <div class="form-check form-switch m-0 fs-5">{{ form.convert_to_jpg }}</div>
+              </div>
+              {# Плашка резервного копирования #}
+              <div class="p-3 rounded-3 shadow-sm bg-body d-flex align-items-center justify-content-between gap-3">
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fw-medium small">Резервная копия базы данных</span>
+                    {% if db_size %}
+                      <span class="badge bg-secondary bg-opacity-10 text-body-secondary fw-normal"
+                            style="font-size: 0.72rem">{{ db_size|filesizeformat }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="text-body-secondary" style="font-size: 0.78rem;">
+                    Скачать актуальный снимок SQLite (включая все заметки, арты и настройки)
+                  </div>
+                </div>
+                <button type="submit"
+                        form="backup-db-form"
+                        class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 fw-medium flex-shrink-0">
+                  <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Скачать .sqlite3
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top border-opacity-10 px-4 py-3 d-flex justify-content-end">
+          <button type="submit" class="btn btn-sm btn-primary px-4 py-2 rounded-3 fw-medium">
+            <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Сохранить изменения
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <form id="backup-db-form" method="post" action="{% url 'download_db_backup' %}" class="d-none">
+    {% csrf_token %}
+  </form>
+{% endblock %}
+{% block js %}
+  <script>
+    function settingsForm() {
+      return {
+        defaultPos: "{{ default_positive_tags|escapejs }}",
+        defaultNeg: "{{ default_negative_tags|escapejs }}",
+        defaultMature: "{{ default_mature_tags|escapejs }}",
+
+        resetField(refName, defaultValue) {
+          const el = this.$refs[refName];
+          if (el) el.value = defaultValue;
+        }
+      };
+    }
+  </script>
+{% endblock js %}

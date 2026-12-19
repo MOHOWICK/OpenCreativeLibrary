@@ -1,25 +1,24 @@
 import logging
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
-from django.utils.translation import gettext_lazy as _
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views import generic
 
 from ..models import Note, Artwork
 from ..forms import NoteForm
+from ..services import PromptMixerService
 
 logger = logging.getLogger(__name__)
 
 
-class NoteListView(LoginRequiredMixin, ListView):
+class ListView(generic.ListView):
     model = Note
     template_name = "library/note/list.html"
     context_object_name = "notes"
     paginate_by = 20
 
     def get_queryset(self):
-        qs = Note.objects.filter(user=self.request.user)
+        qs = Note.objects.all()
 
         q = self.request.GET.get("q", "").strip()
         if q:
@@ -38,42 +37,70 @@ class NoteListView(LoginRequiredMixin, ListView):
         if model_name:
             qs = qs.filter(model_name=model_name)
 
+        show = self.request.GET.get("show", "").strip()
+        if show == "hidden":
+            qs = qs.filter(is_hidden=True)
+        elif show == "all":
+            pass
+        else:
+            qs = qs.filter(is_hidden=False)
+
         return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["title"] = _("Notes")
+        context["title"] = "Заметки"
         context["categories"] = Note.Category.choices
-        context["current_q"] = self.request.GET.get("q", "")
-        context["current_category"] = self.request.GET.get("category", "")
-        context["current_model"] = self.request.GET.get("model", "")
+
         context["available_models"] = (
-            Note.objects.filter(user=self.request.user)
+            Note.objects.all()
             .exclude(model_name__isnull=True)
             .exclude(model_name="")
             .values_list("model_name", flat=True)
             .distinct()
             .order_by("model_name")
         )
+
+        # Текущие значения фильтров для формы, бейджей и пагинации
+        context["current_q"] = self.request.GET.get("q", "").strip()
+        context["current_model"] = self.request.GET.get("model", "").strip()
+        context["current_category"] = self.request.GET.get("category", "").strip()
+        context["current_show"] = self.request.GET.get("show", "").strip()
+
+        context["has_active_filters"] = any(
+            [
+                context["current_q"],
+                context["current_model"],
+                context["current_category"],
+                context["current_show"],
+            ]
+        )
         return context
 
 
-class NoteCreateView(LoginRequiredMixin, CreateView):
+class CreateView(generic.CreateView):
     model = Note
     form_class = NoteForm
     template_name = "library/note/create_or_edit.html"
     success_url = reverse_lazy("library:note_list")
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
+    def get_initial(self):
+        initial = super().get_initial()
+        from_arts = self.request.GET.get("from_arts", "")
+
+        if from_arts:
+            art_ids = [int(x) for x in from_arts.split(",") if x.isdigit()][:5]
+            if len(art_ids) >= 2:
+                arts = Artwork.objects.filter(pk__in=art_ids)
+                initial.update(PromptMixerService.build_mix_initial_data(arts))
+
+        return initial
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["title"] = _("New Note")
+        context["title"] = "Новая заметка"
         context["model_suggestions"] = (
-            Artwork.objects.filter(user=self.request.user)
+            Artwork.objects.all()
             .exclude(model_name__isnull=True)
             .exclude(model_name="")
             .values_list("model_name", flat=True)
@@ -83,30 +110,21 @@ class NoteCreateView(LoginRequiredMixin, CreateView):
         return context
 
     def form_valid(self, form):
-        form.instance.user = self.request.user
-        messages.success(self.request, _("Note created."))
+        messages.success(self.request, "Заметка создана")
         return super().form_valid(form)
 
 
-class NoteUpdateView(LoginRequiredMixin, UpdateView):
+class UpdateView(generic.UpdateView):
     model = Note
     form_class = NoteForm
     template_name = "library/note/create_or_edit.html"
     success_url = reverse_lazy("library:note_list")
 
-    def get_queryset(self):
-        return Note.objects.filter(user=self.request.user)
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["title"] = _("Edit Note")
+        context["title"] = "Редактирование заметки"
         context["model_suggestions"] = (
-            Artwork.objects.filter(user=self.request.user)
+            Artwork.objects.all()
             .exclude(model_name__isnull=True)
             .exclude(model_name="")
             .values_list("model_name", flat=True)
@@ -116,17 +134,14 @@ class NoteUpdateView(LoginRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
-        messages.success(self.request, _("Note updated."))
+        messages.success(self.request, "Заметка обновленна")
         return super().form_valid(form)
 
 
-class NoteDeleteView(LoginRequiredMixin, DeleteView):
+class DeleteView(generic.DeleteView):
     model = Note
     success_url = reverse_lazy("library:note_list")
-
-    def get_queryset(self):
-        return Note.objects.filter(user=self.request.user)
 
     def post(self, request, *args, **kwargs):
-        messages.success(self.request, _("Note deleted."))
+        messages.success(self.request, "Заметка удалена")
         return super().post(request, *args, **kwargs)

@@ -27,7 +27,38 @@
     }
   }
 
+  // 1. Ленивый тултип при наведении на тег [[...]] (.prompt-tag)
+  document.addEventListener("mouseover", (e) => {
+    const tag = e.target.closest(".prompt-tag");
+    if (!tag || tag.dataset.tooltipReady) return;
+
+    tag.dataset.tooltipReady = "true";
+    if (window.bootstrap) {
+      bootstrap.Tooltip.getOrCreateInstance(tag, {
+        title: "Копировать тег",
+        placement: "top",
+        trigger: "hover",
+      }).show();
+    }
+  });
+
+  // 2. Единый обработчик клика (теги + кнопки)
   document.addEventListener("click", async (e) => {
+    // Клик по тегу [[...]] -> копируем + зелёная подсветка бейджа
+    const tag = e.target.closest(".prompt-tag");
+    if (tag) {
+      const ok = await copyToClipboard(tag.textContent.trim());
+      if (!ok) return;
+
+      tag.classList.add("is-copied");
+      clearTimeout(Number(tag.dataset.copyTimer));
+      tag.dataset.copyTimer = setTimeout(() => {
+        tag.classList.remove("is-copied");
+      }, 1000);
+      return;
+    }
+
+    // Клик по кнопке с [data-copy] -> копируем + меняем иконку
     const btn = e.target.closest("[data-copy], .copy-prompt-btn");
     if (!btn) return;
 
@@ -43,7 +74,7 @@
     }
 
     const colorClass = btn.dataset.copyColor || "";
-    icon.className = `fa-solid fa-check me-1 ${colorClass}`.trim();
+    icon.className = `fa-solid fa-check ${colorClass}`.trim();
 
     clearTimeout(Number(btn.dataset.copyTimer));
     btn.dataset.copyTimer = setTimeout(() => {

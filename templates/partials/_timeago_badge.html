@@ -1,0 +1,12 @@
+{% if updated_at %}
+  <span class="d-inline-flex align-items-center gap-1 text-body-secondary small">
+    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+    <time class="js-timeago"
+          datetime="{{ updated_at|date:'c' }}"
+          data-bs-toggle="tooltip"
+          {% if is_html %}data-bs-html="true"{% endif %}
+          data-bs-title="{{ tooltip }}">
+      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+    </time>
+  </span>
+{% endif %}

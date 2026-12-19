@@ -1,277 +1,291 @@
-{% extends 'base.html' %}
-{% load static i18n %}
+{% extends "base.html" %}
+{% load static %}
 {% block content %}
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom">
-  <div class="d-flex align-items-center gap-3">
-    <div
-      class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
-      style="width: 42px; height: 42px;"
-    >
-      <i class="fa-solid fa-images fs-5" aria-hidden="true"></i>
-    </div>
-    <div>
-      <h1 class="h4 fw-bold mb-0">{% trans "Artworks Library" %}</h1>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <p class="small text-body-secondary mb-0">
-          {% trans "Complete collection of generated artworks with full metadata filtering." %}
-        </p>
-        {% if is_paginated %}
-          <span class="badge bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis rounded-pill">
-            {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=paginator.count %}{{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
-          </span>
-          {% if page_obj.number > 1 %}
-            <span class="badge bg-primary-subtle border border-primary-subtle text-primary-emphasis rounded-pill">
-              {% blocktrans with current=page_obj.number total=page_obj.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
-            </span>
-          {% endif %}
-        {% endif %}
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom">
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
+           style="width: 42px;
+                  height: 42px">
+        <i class="fa-solid fa-images fs-5" aria-hidden="true"></i>
       </div>
-    </div>
-  </div>
-
-  <div class="d-flex align-items-center gap-2 ms-md-auto">
-    {% if is_paginated and page_obj.number > 1 %}
-      <a href="{% querystring page=1 %}" class="btn btn-sm btn-outline-secondary">
-        <i class="fa-solid fa-angles-left me-1" aria-hidden="true"></i>{% trans "First page" %}
-      </a>
-    {% endif %}
-    {% include "library/artwork/partials/uploader.html" %}
-  </div>
-</div>
-
-{% include "library/artwork/partials/search.html" %}
-{% if artworks %}
-<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-2" data-masonry='{"percentPosition": true, "transitionDuration": "0.25s" }'>
-  {% for artwork in artworks %}
-    <div class="artwork col">
-      <div
-        class="card position-relative shadow-sm border-0 bg-body-tertiary"
-        data-card-id="{{ artwork.id }}"
-      >
-        <label
-          class="position-absolute top-0 start-0 m-2 z-2 bg-body bg-opacity-50 rounded-3 p-1 shadow-sm d-flex align-items-center justify-content-center"
-          for="artwork-select-{{ artwork.id }}"
-          style="cursor: pointer;"
-          data-bs-toggle="tooltip"
-          data-bs-trigger="hover"
-          data-bs-title="{% trans 'Select artwork' %}"
-        >
-          <input
-            class="artwork-checkbox form-check-input fs-4 m-0 shadow-none"
-            id="artwork-select-{{ artwork.id }}"
-            type="checkbox"
-            value="{{ artwork.id }}"
-            style="cursor: pointer;"
-          >
-        </label>
-
-        <a href="{{ artwork.get_absolute_url }}">
-          <img
-            src="{% if artwork.thumbnail_file %}{{ artwork.thumbnail_file.url }}{% else %}{{ artwork.original_file.url }}{% endif %}" 
-            class="card-img-top artwork-preview"
-            style="--aspect-w: {{ artwork.width|default:1 }}; --aspect-h: {{ artwork.height|default:1 }};"
-            alt="{{ artwork.hash }}"
-            loading="lazy"
-          >
-        </a>
-        <div class="card-body p-2 small">
-          {% with gals=artwork.galleries.all %}
-            {% if gals %}
-              <div class="d-flex flex-wrap align-items-center gap-1 border-bottom pb-2 mb-2">
-                {% for gal in gals|slice:":2" %}
-                  <a
-                    href="{% url 'library:index' %}?gallery={{ gal.id }}"
-                    class="badge rounded-pill {{ gal.badge_css_class }} text-decoration-none text-truncate"
-                    style="max-width: 7rem; font-size: 0.7rem;"
-                    title="{{ gal.name }}"
-                  >
-                    {{ gal.name }}
-                  </a>
-                {% endfor %}
-
-                {% if gals|length > 2 %}
-                  <span
-                    class="badge rounded-pill bg-body-secondary text-body-secondary border"
-                    style="font-size: 0.7rem;"
-                    data-bs-toggle="tooltip"
-                    data-bs-title="{% for gal in gals|slice:'2:' %}{{ gal.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
-                  >
-                    +{{ gals|length|add:"-2" }}
-                  </span>
-                {% endif %}
-              </div>
-            {% endif %}
-          {% endwith %}
-          <time
-            class="js-timeago text-body-secondary small"
-            datetime="{{ artwork.uploaded_at|date:'c' }}"
-            data-bs-toggle="tooltip"
-            data-bs-title="{{ artwork.uploaded_at|date:'d.m.Y H:i' }}"
-          >
-            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-          </time>
-        </div>
-      </div>
-    </div>
-  {% endfor %}
-</div>
-{% include "_pagination.html" %}
-{% else %}
-  {% if request.GET %}
-    <div class="card border-0 shadow-sm bg-body-tertiary text-center py-5">
-      <div class="card-body">
-        <i class="fa-solid fa-magnifying-glass fa-3x text-body-secondary opacity-50 mb-3" aria-hidden="true"></i>
-        <h2 class="h5">{% trans "No artworks found" %}</h2>
-        <p class="text-body-secondary small mb-3">
-          {% trans "Try adjusting your search query or clearing active filters." %}
-        </p>
-        <a href="{{ request.path }}" class="btn btn-sm btn-outline-secondary px-3">
-          <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>{% trans "Reset Filters" %}
-        </a>
-      </div>
-    </div>
-  {% else %}
-    <div class="card border-0 shadow-sm bg-body-tertiary text-center py-5">
-      <div class="card-body">
-        <i class="fa-solid fa-images fa-3x text-body-secondary opacity-50 mb-3" aria-hidden="true"></i>
-        <h2 class="h5">{% trans "No artworks yet" %}</h2>
-        <p class="text-body-secondary small mb-3">
-          {% trans "Upload your first generation to start building your creative library." %}
-        </p>
-        <button type="button" class="btn btn-sm btn-primary px-3 js-upload-trigger">
-          <i class="fa-solid fa-cloud-arrow-up me-1" aria-hidden="true"></i>{% trans "Upload Artwork" %}
-        </button>
-      </div>
-    </div>
-  {% endif %}
-{% endif %}
-
-<div id="vue-bulk-bar" v-cloak>
-  <form method="post" action="{{ request.get_full_path }}" v-if="selectedIds.length > 0">
-    {% csrf_token %}
-    <input v-for="id in selectedIds" :key="id" type="hidden" name="artwork_ids" :value="id">
-    <div class="fixed-bottom bg-body-tertiary border-top shadow-lg py-3 z-3">
-      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <span class="small fw-semibold">
-            {% trans 'Selected' %}: <span class="badge text-bg-primary">[[ selectedIds.length ]]</span>
-          </span>
-          <button type="button" @click="selectAll" class="btn btn-sm btn-link p-0 text-decoration-none">
-            {% trans 'Select all' %}
-          </button>
-          <button type="button" @click="clearAll" class="btn btn-sm btn-link text-secondary p-0 text-decoration-none">
-            {% trans 'Reset' %}
-          </button>
-        </div>
+      <div>
+        <h1 class="h4 fw-bold mb-1">Арты</h1>
         <div class="d-flex flex-wrap align-items-center gap-2">
-          {% if galleries %}
-            <div class="input-group input-group-sm" style="width: auto;">
-              <select name="gallery_id" class="form-select form-select-sm" style="max-width: 180px;" aria-label="{% trans 'Select gallery' %}">
-                <option value="">{% trans "Choose gallery..." %}</option>
-                {% for gal in galleries %}
-                  <option value="{{ gal.id }}" {% if gal.id|stringformat:"s" == current_gallery %}selected{% endif %}>
-                    {{ gal.name }}
-                  </option>
-                {% endfor %}
-              </select>
-
-              <button type="submit" name="action" value="add_to_gallery" class="btn btn-primary">
-                <i class="fa-solid fa-folder-plus me-1" aria-hidden="true"></i>{% trans "Add" %}
-              </button>
-
-              {% if current_gallery %}
-                <button type="submit" name="action" value="remove_from_gallery" class="btn btn-outline-warning">
-                  <i class="fa-solid fa-folder-minus me-1" aria-hidden="true"></i>{% trans "Remove" %}
-                </button>
+          <p class="small text-body-secondary mb-0">Полная коллекция сгенерированных артов с фильтрацией по метаданным</p>
+          {% if is_paginated %}
+            <span class="badge bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis rounded-pill">
+              {{ page_obj.start_index }}–{{ page_obj.end_index }} из {{ paginator.count }}
+            </span>
+            {% if page_obj.number > 1 %}
+              <span class="badge bg-primary-subtle border border-primary-subtle text-primary-emphasis rounded-pill">
+                Стр. {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+              </span>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 ms-md-auto">
+      {% if is_paginated and page_obj.number > 1 %}
+        <a href="{% querystring page=1 %}" class="btn btn-sm btn-outline-secondary rounded-3">
+          <i class="fa-solid fa-angles-left me-1" aria-hidden="true"></i>На первую страницу
+        </a>
+      {% endif %}
+      <button type="button" class="btn btn-sm btn-primary px-3 rounded-3 js-upload-trigger">
+        <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>Загрузить арты
+      </button>
+    </div>
+  </div>
+  {% include "library/artwork/partials/_search.html" %}
+  {% if artworks %}
+    <form method="post"
+          action="{{ request.get_full_path }}"
+          x-data="bulkSelection()"
+          @keydown.window="handleKeydown($event)">
+      {% csrf_token %}
+      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3"
+           data-masonry='{"percentPosition": true, "transitionDuration": "0.25s" }'>
+        {% for artwork in artworks %}
+          <div class="artwork col">
+            <div class="artwork-card position-relative overflow-hidden rounded-3 bg-body-tertiary"
+                 :class="{ 'is-selected': selectedIds.includes('{{ artwork.id }}') }">
+              <div class="position-absolute top-0 start-0 m-2 z-3">
+                <input class="artwork-checkbox form-check-input mt-0 fs-5"
+                       type="checkbox"
+                       id="artwork-select-{{ artwork.id }}"
+                       name="artwork_ids"
+                       value="{{ artwork.id }}"
+                       x-model="selectedIds"
+                       data-bs-toggle="tooltip"
+                       data-bs-placement="right"
+                       data-bs-title="Выделить арт"
+                       aria-label="Выделить арт">
+                <input class="form-check-input mt-0 ms-2 fs-5"
+                       type="radio"
+                       id="cover_id"
+                       name="cover_id"
+                       value="{{ artwork.id }}"
+                       x-show="selectedIds.includes('{{ artwork.id }}')"
+                       x-model="coverId"
+                       x-cloak
+                       data-bs-toggle="tooltip"
+                       data-bs-placement="right"
+                       data-bs-title="Сделать обложкой галереи"
+                       aria-label="Сделать обложкой галереи">
+              </div>
+              {% if artwork.is_hidden or artwork.is_mature %}
+                <div class="position-absolute top-0 end-0 m-2 d-flex align-items-center gap-1 z-2 pe-none">
+                  {% if artwork.is_hidden %}
+                    <span class="badge rounded-pill bg-dark bg-opacity-75 text-light border border-light border-opacity-25 shadow-sm"
+                          title="Скрыт из общей ленты">
+                      <i class="fa-solid fa-eye-slash me-1" aria-hidden="true"></i>Скрыт
+                    </span>
+                  {% endif %}
+                  {% if artwork.is_mature %}
+                    <span class="badge rounded-pill bg-warning text-dark shadow-sm"
+                          title="Mature-контент (18+)">18+</span>
+                  {% endif %}
+                  {% if artwork.is_mature and not settings.show_mature %}
+                    <template x-if="isRevealed('{{ artwork.id }}')">
+                      <span style="width: 34px;"></span>
+                    </template>
+                  {% endif %}
+                </div>
+              {% endif %}
+              <a href="{{ artwork.get_absolute_url }}"
+                 class="d-block"
+                 @click="if (selectedCount > 0) { $event.preventDefault(); toggleItem('{{ artwork.id }}'); }">
+                <img src="{% if artwork.thumbnail_file %}{{ artwork.thumbnail_file.url }}{% else %}{{ artwork.original_file.url }}{% endif %}"
+                     class="artwork-preview w-100 d-block"
+                     {% if artwork.is_mature and not settings.show_mature %} :class="{ 'artwork-blur': !isRevealed('{{ artwork.id }}') }" {% endif %}
+                     style="--aspect-w: {{ artwork.width|default:1 }};
+                            --aspect-h: {{ artwork.height|default:1 }}"
+                     alt="{{ artwork.hash }}"
+                     loading="lazy">
+              </a>
+              {% with gal_list=artwork.galleries.all %}
+                {% if gal_list %}
+                  <div class="position-absolute bottom-0 start-0 end-0 p-2 d-flex flex-wrap gap-1 z-2 pe-none">
+                    {% for gal in gal_list|slice:":2" %}
+                      <span class="badge rounded-pill bg-dark bg-opacity-75 text-white border border-light border-opacity-10 fw-normal text-truncate shadow-sm pe-auto"
+                            style="max-width: 7rem;
+                                   cursor: help"
+                            data-bs-toggle="tooltip"
+                            data-bs-title="{{ gal.name }}">
+                        <i class="fa-regular fa-folder me-1 text-info" aria-hidden="true"></i>{{ gal.name }}
+                      </span>
+                    {% endfor %}
+                    {% if gal_list|length > 2 %}
+                      <span class="badge rounded-pill bg-dark bg-opacity-75 text-white-50 border border-light border-opacity-10 fw-normal shadow-sm pe-auto" style="cursor: help;" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" data-bs-title="Ещё в галереях:<br>{% for gal in gal_list|slice:'2:' %}• {{ gal.name|escape }}{% if not forloop.last %}<br>{% endif %}{% endfor %}">
+                        +{{ gal_list|length|add:"-2" }}
+                      </span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endwith %}
+              {% if artwork.is_mature and not settings.show_mature %}
+                <template x-if="!isRevealed('{{ artwork.id }}')">
+                  <div class="artwork-mature-overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center p-2 z-1">
+                    <i class="fa-solid fa-eye-slash text-warning mb-1" aria-hidden="true"></i>
+                    <div class="text-white fw-semibold small mb-1">Mature-контент</div>
+                    <div class="text-white-50 mb-2 d-none d-sm-block"
+                         style="font-size: 0.72rem;
+                                max-width: 170px;
+                                line-height: 1.25">Скрыто настройками фильтрации</div>
+                    <button type="button"
+                            class="btn btn-sm btn-light fw-medium rounded-pill px-3 shadow-sm"
+                            @click.prevent.stop="toggleReveal('{{ artwork.id }}')">
+                      <i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Показать
+                    </button>
+                  </div>
+                </template>
+                <template x-if="isRevealed('{{ artwork.id }}')">
+                  <button type="button"
+                          @click.prevent.stop="toggleReveal('{{ artwork.id }}')"
+                          class="artwork-hide-btn btn btn-sm btn-dark bg-opacity-75 border border-light border-opacity-25 rounded-circle position-absolute top-0 end-0 m-2 d-inline-flex align-items-center justify-content-center shadow-sm z-2"
+                          style="width: 30px;
+                                 height: 30px"
+                          data-bs-toggle="tooltip"
+                          data-bs-title="Скрыть арт"
+                          aria-label="Скрыть арт">
+                    <i class="fa-solid fa-eye-slash small" aria-hidden="true"></i>
+                  </button>
+                </template>
               {% endif %}
             </div>
-          {% endif %}
-
-          <button
-            type="submit"
-            name="action"
-            value="delete"
-            class="btn btn-sm btn-danger"
-            data-confirm="{% trans 'Delete selected artworks permanently?' %}"
-            onclick="return confirm(this.dataset.confirm);"
-          >
-            <i class="fa-solid fa-trash me-1" aria-hidden="true"></i>{% trans 'Delete' %}
+          </div>
+        {% endfor %}
+      </div>
+      {% include "library/artwork/partials/_bulk_actions_bar.html" %}
+    </form>
+    {% include "partials/_pagination.html" %}
+  {% else %}
+    {% if has_active_filters %}
+      <div class="card border-0 shadow-sm bg-body-tertiary text-center py-5">
+        <div class="card-body">
+          <i class="fa-solid fa-magnifying-glass fa-3x text-body-secondary opacity-50 mb-3" aria-hidden="true"></i>
+          <h2 class="h5">Арты не найдены</h2>
+          <p class="text-body-secondary small mb-3">
+            Попробуйте изменить поисковый запрос или сбросить активные фильтры.
+          </p>
+          <a href="{{ request.path }}?reset=1" class="btn btn-sm btn-outline-secondary px-3 rounded-3">
+            <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Сбросить фильтры
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div class="card border-0 shadow-sm bg-body-tertiary text-center py-5">
+        <div class="card-body">
+          <i class="fa-solid fa-images fa-3x text-body-secondary opacity-50 mb-3" aria-hidden="true"></i>
+          <h2 class="h5">Артов пока нет</h2>
+          <p class="text-body-secondary small mb-3">
+            Загрузите свою первую генерацию, чтобы начать собирать библиотеку.
+          </p>
+          <button type="button" class="btn btn-sm btn-primary px-3 rounded-3 js-upload-trigger">
+            <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>Загрузить первый арт
           </button>
         </div>
       </div>
-    </div>
-  </form>
-</div>
+    {% endif %}
+  {% endif %}
+  {% include "library/artwork/partials/_uploader.html" %}
 {% endblock %}
-
 {% block js %}
-<script src="{% static 'js/vendors/masonry.pkgd.min.js' %}"></script>
-<script type="text/javascript">
-  document.addEventListener("DOMContentLoaded", () => {
-    if (typeof Vue !== "undefined") {
-      Vue.createApp({
-        delimiters: ["[[", "]]"],
-        data() {
-          return { selectedIds: [] };
-        },
-        mounted() {
-          document.addEventListener("change", (e) => {
-            if (!e.target.classList.contains("artwork-checkbox")) return;
-            const id = e.target.value;
-            const card = e.target.closest("[data-card-id]");
+  <script src="{% static 'js/vendors/masonry.pkgd.min.js' %}" defer></script>
+  <script>
+    function bulkSelection() {
+      return {
+        selectedIds: [],
+        revealedIds: [],
+        coverId: null,
 
-            if (e.target.checked) {
-              if (!this.selectedIds.includes(id)) this.selectedIds.push(id);
-              card?.classList.add("border-primary");
-            } else {
-              this.selectedIds = this.selectedIds.filter((item) => item !== id);
-              card?.classList.remove("border-primary");
-            }
-          });
-          document.addEventListener("click", (e) => {
-            const hasSelection = document.querySelector(".artwork-checkbox:checked") !== null;
-            if (!hasSelection) return;
-
-            const card = e.target.closest(".artwork .card");
-            if (card && !e.target.closest(".artwork-checkbox, button")) {
-              const checkbox = card.querySelector(".artwork-checkbox");
-              if (checkbox) {
-                checkbox.checked = !checkbox.checked;
-                checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-              }
+        init() {
+          this.$watch('selectedIds', (ids) => {
+            if (ids.length === 0) {
+              this.coverId = null;
+            } else if (!ids.includes(this.coverId)) {
+              this.coverId = ids[0];
             }
           });
         },
-        methods: {
-          selectAll() {
-            document.querySelectorAll(".artwork-checkbox").forEach((cb) => {
-              cb.checked = true;
-              cb.dispatchEvent(new Event("change", { bubbles: true }));
-            });
-          },
-          clearAll() {
-            document.querySelectorAll(".artwork-checkbox").forEach((cb) => {
-              cb.checked = false;
-              cb.dispatchEvent(new Event("change", { bubbles: true }));
-            });
-          },
+
+        get selectedCount() {
+          return this.selectedIds.length;
         },
-      }).mount("#vue-bulk-bar");
+
+        isRevealed(id) {
+          return this.revealedIds.includes(String(id));
+        },
+
+        toggleReveal(id) {
+          const strId = String(id);
+          if (this.isRevealed(strId)) {
+            this.revealedIds = this.revealedIds.filter(item => item !== strId);
+          } else {
+            this.revealedIds.push(strId);
+          }
+        },
+
+        toggleItem(id) {
+          const strId = String(id);
+          if (this.selectedIds.includes(strId)) {
+            this.selectedIds = this.selectedIds.filter(item => item !== strId);
+          } else {
+            this.selectedIds.push(strId);
+          }
+        },
+
+        selectAll() {
+          const checkboxes = this.$root.querySelectorAll('.artwork-checkbox:not(:disabled)');
+          this.selectedIds = Array.from(checkboxes).map(cb => cb.value);
+        },
+
+        clearAll() {
+          this.selectedIds = [];
+        },
+
+        handleKeydown(e) {
+          const tag = e.target.tagName.toLowerCase();
+          const isTextInput =
+            tag === 'textarea' ||
+            tag === 'select' ||
+            e.target.isContentEditable ||
+            (tag === 'input' && !['checkbox', 'radio', 'button', 'submit'].includes(e.target.type));
+
+          // Игнорируем горячие клавиши только в текстовых полях и выпадающих списках
+          if (isTextInput) {
+            return;
+          }
+
+          // Esc — сбросить выделение и снять фокус с чекбокса
+          if (e.key === 'Escape' && this.selectedCount > 0) {
+            e.preventDefault();
+            this.clearAll();
+            if (document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+            }
+          }
+
+          // Ctrl+A / Cmd+A — выделить все арты на странице
+          if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyA') {
+            e.preventDefault();
+            this.selectAll();
+          }
+
+          // Delete — нажать на кнопку удаления выбранных артов
+          if (
+            e.code === 'Delete' &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            !e.altKey &&
+            this.selectedCount > 0 &&
+            !document.querySelector('.modal.show')
+          ) {
+            e.preventDefault();
+            this.$refs.deleteBtn?.click();
+          }
+        }
+      };
     }
-    document.addEventListener('click', async (e) => {
-      const btn = e.target.closest(".copy-prompt-btn");
-      if (!btn) return;
-      const ok = await copyToClipboard(btn.dataset.prompt);
-      if (!ok) return;
-
-      const icon = btn.querySelector("i");
-      if (icon) {
-        icon.className = "fa-solid fa-check";
-        setTimeout(() => {
-          icon.className = "fa-regular fa-copy";
-        }, 1500);
-      }
-    })
-  });
-</script>
+  </script>
 {% endblock %}

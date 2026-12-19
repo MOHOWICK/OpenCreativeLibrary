@@ -9,16 +9,7 @@
     { unit: "second", seconds: 1 },
   ];
 
-  const lang = document.documentElement.lang || "ru";
-  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
-  const dateFormatter = new Intl.DateTimeFormat(lang, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
+  const rtf = new Intl.RelativeTimeFormat("ru", { numeric: "auto" });
 
   const formatTimeAgo = (diffSec) => {
     const absSec = Math.abs(diffSec);
@@ -45,14 +36,6 @@
 
       const diffSec = (now - pastTime) / 1000;
       el.textContent = formatTimeAgo(diffSec);
-
-      const exactLocalDate = dateFormatter.format(pastTime);
-      el.setAttribute("data-bs-title", exactLocalDate);
-
-      if (typeof bootstrap !== "undefined" && bootstrap.Tooltip) {
-        const tooltip = bootstrap.Tooltip.getOrCreateInstance(el);
-        tooltip.setContent({ ".tooltip-inner": exactLocalDate });
-      }
     });
   };
 

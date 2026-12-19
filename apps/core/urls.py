@@ -1,8 +1,19 @@
 from django.urls import path
 
-from . import views
+from .views import (
+    OverviewView,
+    SettingsUpdateView,
+    AboutView,
+    DownloadDatabaseBackupView,
+)
 
 urlpatterns = [
-    path("", views.OverviewView.as_view(), name="index"),
-    path("about/", views.AboutView.as_view(), name="about"),
+    path("", OverviewView.as_view(), name="index"),
+    path("settings/", SettingsUpdateView.as_view(), name="settings"),
+    path(
+        "settings/backup/",
+        DownloadDatabaseBackupView.as_view(),
+        name="download_db_backup",
+    ),
+    path("about/", AboutView.as_view(), name="about"),
 ]

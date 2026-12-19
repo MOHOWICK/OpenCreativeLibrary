@@ -1,173 +1,292 @@
 {% extends "base.html" %}
-{% load static i18n %}
-
+{% load static %}
 {% block head %}
-<link rel="stylesheet" href="{% static 'css/easymde.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/easymde.min.css' %}">
 {% endblock %}
-
 {% block content %}
-<style>
-  .EasyMDEContainer .editor-toolbar button.table {
-    width: 30px !important;
-    display: inline-block !important;
-    margin-bottom: 0 !important;
-  }
-  .EasyMDEContainer .CodeMirror {
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
-    border-color: var(--bs-border-color);
-  }
-  .EasyMDEContainer .CodeMirror-cursor {
-    border-left-color: var(--bs-body-color);
-  }
-  .EasyMDEContainer .editor-toolbar {
-    background-color: var(--bs-tertiary-bg);
-    border-color: var(--bs-border-color);
-  }
-  .EasyMDEContainer .editor-toolbar button {
-    color: var(--bs-body-color) !important;
-  }
-  .EasyMDEContainer .editor-toolbar button.active,
-  .EasyMDEContainer .editor-toolbar button:hover {
-    background-color: var(--bs-secondary-bg);
-    border-color: var(--bs-border-color);
-  }
-  .EasyMDEContainer .editor-preview,
-  .EasyMDEContainer .editor-preview-side {
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
-  }
-</style>
-
-<div class="row justify-content-center">
-  <div class="col-12 col-xl-10">
-    <div class="mb-3">
-      <a href="{% url 'library:note_list' %}" class="btn btn-outline-secondary btn-sm">
-        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{% trans "Back to notes" %}
+  <div class="mb-3">
+    {% if note.pk %}
+      <a href="{% url 'library:note_list' %}?open={{ note.pk }}"
+         class="btn btn-outline-secondary btn-sm rounded-3 px-3">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>К заметке
       </a>
-    </div>
-
-    <form method="post" novalidate>
-      {% csrf_token %}
-
-      <div class="row g-4">
-        <!-- Основная колонка: Заголовок и Markdown-контент -->
-        <div class="col-12 col-lg-7">
-          <div class="card border-0 shadow-sm bg-body-tertiary">
-            <div class="card-body p-4">
-              <h1 class="h4 mb-3">{{ title }}</h1>
-
-              <div class="mb-3">
-                <label for="{{ form.title.id_for_label }}" class="form-label small fw-medium">
-                  {{ form.title.label }}
-                </label>
+    {% else %}
+      <a href="{% url 'library:note_list' %}" class="btn btn-outline-secondary btn-sm rounded-3 px-3">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>К заметкам
+      </a>
+    {% endif %}
+  </div>
+  <form method="post"
+        novalidate
+        data-hotkey-save
+        x-data="noteFormMixer('{{ form.category.value|default:'lifehack'|escapejs }}')">
+    {% csrf_token %}
+    <div class="row g-4" x-data="noteFormMixer('{{ form.category.value|default:'lifehack'|escapejs }}')">
+      <div class="col-12 col-lg-7">
+        <div class="card h-100 border-0 shadow-sm bg-body-tertiary">
+          <div class="card-body p-4 d-flex flex-column">
+            <h1 class="h4 mb-3">{{ title }}</h1>
+            {# 1. Заголовок и категория в одну строку #}
+            <div class="row g-3 mb-3">
+              <div class="col-7">
+                <label for="{{ form.title.id_for_label }}"
+                       class="form-label small fw-medium">{{ form.title.label }}</label>
                 {{ form.title }}
                 {% if form.title.errors %}
                   <div class="invalid-feedback d-block">{{ form.title.errors|join:", " }}</div>
                 {% endif %}
               </div>
-
-              <div class="row g-3 mb-3">
-                <div class="col-8">
-                  <label for="{{ form.category.id_for_label }}" class="form-label small fw-medium">
-                    {{ form.category.label }}
-                  </label>
-                  {{ form.category }}
-                </div>
-                <div class="col-4 d-flex align-items-end">
-                  <div class="form-check form-switch mb-2">
-                    {{ form.is_pinned }}
-                    <label class="form-check-label small fw-medium" for="{{ form.is_pinned.id_for_label }}">
-                      <i class="fa-solid fa-thumbtack me-1 text-body-secondary"></i>{{ form.is_pinned.label }}
-                    </label>
+              <div class="col-5">
+                <label for="{{ form.category.id_for_label }}"
+                       class="form-label small fw-medium">{{ form.category.label }}</label>
+                {{ form.category }}
+              </div>
+            </div>
+            {# 2. Два отдельных блока-переключателя #}
+            <div class="row g-3 mb-3">
+              {# 2.1. Закрепить #}
+              <div class="col-12 col-md-6">
+                <div class="card h-100 border border-opacity-25 bg-body rounded-3">
+                  <div class="card-body p-3 d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                      <label for="{{ form.is_pinned.id_for_label }}"
+                             class="form-check-label fw-medium small d-block mb-1">
+                        <i class="fa-solid fa-thumbtack text-primary me-2" aria-hidden="true"></i>Закрепить заметку
+                      </label>
+                      <div class="text-body-secondary" style="font-size: 0.75rem">
+                        Всегда показывать в самом верху списка заметок.
+                      </div>
+                      {% if form.is_pinned.errors %}
+                        <div class="invalid-feedback d-block small">{{ form.is_pinned.errors|striptags }}</div>
+                      {% endif %}
+                    </div>
+                    <div class="form-check form-switch m-0 fs-5">{{ form.is_pinned }}</div>
                   </div>
                 </div>
               </div>
-
-              <div class="mb-0">
-                <label for="{{ form.content.id_for_label }}" class="form-label small fw-medium">
-                  {{ form.content.label }}
-                </label>
-                {{ form.content }}
-                {% if form.content.errors %}
-                  <div class="invalid-feedback d-block">{{ form.content.errors|join:", " }}</div>
-                {% endif %}
+              {# 2.2. Скрыть из списка #}
+              <div class="col-12 col-md-6">
+                <div class="card h-100 border border-opacity-25 bg-body rounded-3">
+                  <div class="card-body p-3 d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                      <label for="{{ form.is_hidden.id_for_label }}"
+                             class="form-check-label fw-medium small d-block mb-1">
+                        <i class="fa-solid fa-eye-slash text-secondary me-2" aria-hidden="true"></i>Скрыть из ленты
+                      </label>
+                      <div class="text-body-secondary" style="font-size: 0.75rem">
+                        Убрать заметку из общего списка. Найти можно через фильтр видимости.
+                      </div>
+                      {% if form.is_hidden.errors %}
+                        <div class="invalid-feedback d-block small">{{ form.is_hidden.errors|striptags }}</div>
+                      {% endif %}
+                    </div>
+                    <div class="form-check form-switch m-0 fs-5">{{ form.is_hidden }}</div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Правая колонка: Промпты и модель (опционально) -->
-        <div class="col-12 col-lg-5">
-          <div class="card border-0 shadow-sm bg-body-tertiary">
-            <div class="card-body p-4">
-              <h2 class="h6 mb-3 text-body-secondary text-uppercase" style="letter-spacing: 0.5px;">
-                <i class="fa-solid fa-sliders me-1"></i>{% trans "Prompts & Model (Optional)" %}
-              </h2>
-
-              <div class="mb-3">
-                <label for="{{ form.model_name.id_for_label }}" class="form-label small fw-medium">
-                  {{ form.model_name.label }}
-                </label>
-                {{ form.model_name }}
-                <datalist id="model-names-list">
-                  {% for m in model_suggestions %}
-                    <option value="{{ m }}">
-                  {% endfor %}
-                </datalist>
-              </div>
-
-              <div class="mb-3">
-                <label for="{{ form.positive_prompt.id_for_label }}" class="form-label small fw-medium text-success">
-                  {{ form.positive_prompt.label }}
-                </label>
-                {{ form.positive_prompt }}
-              </div>
-
-              <div class="mb-4">
-                <label for="{{ form.negative_prompt.id_for_label }}" class="form-label small fw-medium text-danger">
-                  {{ form.negative_prompt.label }}
-                </label>
-                {{ form.negative_prompt }}
-              </div>
-
-              <div class="d-flex justify-content-end gap-2">
-                <a href="{% url 'library:note_list' %}" class="btn btn-outline-secondary">
-                  {% trans "Cancel" %}
-                </a>
-                <button type="submit" class="btn btn-primary px-4">
-                  <i class="fa-solid fa-check me-1" aria-hidden="true"></i>{% trans "Save" %}
-                </button>
-              </div>
+            {# 3. Редактор контента #}
+            <div class="mb-0 flex-grow-1 d-flex flex-column">
+              <label for="{{ form.content.id_for_label }}"
+                     class="form-label small fw-medium">{{ form.content.label }}</label>
+              {{ form.content }}
+              {% if form.content.errors %}
+                <div class="invalid-feedback d-block">{{ form.content.errors|join:", " }}</div>
+              {% endif %}
             </div>
           </div>
         </div>
       </div>
-
-    </form>
+      <div class="col-12 col-lg-5">
+        <div class="card h-100 border-0 shadow-sm bg-body-tertiary">
+          <div class="card-body p-4 d-flex flex-column">
+            <h2 class="h6 mb-3 text-body-secondary text-uppercase" style="letter-spacing: 0.5px">
+              <i class="fa-solid fa-sliders me-1" aria-hidden="true"></i>Модель и Промпты (Optional)
+            </h2>
+            <div class="mb-3">
+              <label for="{{ form.model_name.id_for_label }}"
+                     class="form-label small fw-medium">{{ form.model_name.label }}</label>
+              {{ form.model_name }}
+              <datalist id="model-names-list">
+                {% for m in model_suggestions %}
+                  <option value="{{ m }}"></option>
+                {% endfor %}
+              </datalist>
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.positive_prompt.id_for_label }}"
+                     class="form-label small fw-medium text-success">{{ form.positive_prompt.label }}</label>
+              {{ form.positive_prompt }}
+              {% include "library/note/partials/_prompt_boost_panel.html" with field="positive" label="Рандомный акцент на теги" icon_color="text-primary" %}
+            </div>
+            <div class="mb-4">
+              <label for="{{ form.negative_prompt.id_for_label }}"
+                     class="form-label small fw-medium text-danger">{{ form.negative_prompt.label }}</label>
+              {{ form.negative_prompt }}
+              {% include "library/note/partials/_prompt_boost_panel.html" with field="negative" label="Рандомный акцент на негатив" icon_color="text-danger" %}
+            </div>
+            <div class="mt-auto pt-3 border-top border-opacity-25 d-flex justify-content-end gap-2">
+              <a href="{% if note.pk %}{% url 'library:note_list' %}?open={{ note.pk }}{% else %}{% url 'library:note_list' %}{% endif %}"
+                 class="btn btn-sm btn-outline-secondary rounded-3">Отмена</a>
+              <button type="submit" class="btn btn-sm btn-primary px-4 rounded-3">
+                <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Сохранить
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div class="modal fade" id="markdownGuideModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header px-4 py-3">
+          <h5 class="modal-title" id="markdownGuideModalLabel">
+            <i class="fa-solid fa-circle-question text-primary me-2"
+               aria-hidden="true"></i>Шпаргалка по редактору и Markdown
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-5">
+            <div class="col-md-6">
+              <h6 class="fw-bold mb-3">Синтаксис Markdown</h6>
+              <table class="table table-bordered align-middle small mb-0">
+                <thead>
+                  <tr>
+                    <th class="px-4 py-2">Что пишем</th>
+                    <th class="px-4 py-2">Как выглядит</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <code># Заголовок</code>
+                      <br>
+                      <code>## Подзаголовок</code>
+                    </td>
+                    <td class="px-4 py-2">Заголовки разделов</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>**жирный текст**</code></td>
+                    <td class="px-4 py-2"><strong>жирный текст</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>*курсив*</code></td>
+                    <td class="px-4 py-2"><em>курсив</em></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>~~зачёркнутый~~</code></td>
+                    <td class="px-4 py-2"><del>зачёркнутый</del></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>`тег или нода`</code></td>
+                    <td class="px-4 py-2"><code>тег или нода</code></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <code>```
+                        <br>
+                        длинный промпт
+                        <br>
+                      ```</code>
+                    </td>
+                    <td class="px-4 py-2">Многострочный блок кода</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>- пункт списка</code></td>
+                    <td class="px-4 py-2">Маркированный список</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>&gt; цитата / заметка</code></td>
+                    <td class="px-4 py-2">Блок цитаты</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>[текст](https://...)</code></td>
+                    <td class="px-4 py-2">Ссылка</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>---</code></td>
+                    <td class="px-4 py-2">Разделительная линия</td>
+                  </tr>
+                  <tr>
+                    <td colspan="2"
+                        class="px-4 py-2 text-center"><i class="fa-solid fa-wand-magic-sparkles me-2"
+                                                         aria-hidden="true"></i>Новые функции</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2"><code>[[копируемый тег]]</code></td>
+                    <td class="px-4 py-2"><code class="copy-code-tag"
+                                                data-copy="копируемый тег"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                data-bs-title="Скопировать тег"
+                                                role="button"
+                                                tabindex="0">копируемый тег</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <h6 class="fw-bold mb-3">Горячие клавиши и фишки</h6>
+              <table class="table table-bordered align-middle small mb-4">
+                <thead>
+                  <tr>
+                    <th class="px-4 py-2">Клавиши</th>
+                    <th class="px-4 py-2">Действие</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <kbd class="bg-body-secondary text-body border">Alt</kbd> + <kbd class="bg-body-secondary text-body border">С</kbd>
+                    </td>
+                    <td class="px-4 py-2">Сделать копируемый тег</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <kbd class="bg-body-secondary text-body border">Alt</kbd> + <kbd class="bg-body-secondary text-body border">W</kbd>
+                    </td>
+                    <td class="px-4 py-2">Обернуть в вес <code>(тег:1.1)</code></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <kbd class="bg-body-secondary text-body border">Alt</kbd> + <kbd class="bg-body-secondary text-body border">L</kbd>
+                    </td>
+                    <td class="px-4 py-2">Вставить <code>&lt;lora:имя:1.0&gt;</code></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <kbd class="bg-body-secondary text-body border">Alt</kbd> + <kbd class="bg-body-secondary text-body border">T</kbd>
+                    </td>
+                    <td class="px-4 py-2">Вставить шаблон параметров</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <kbd class="bg-body-secondary text-body border">Alt</kbd> + <kbd class="bg-body-secondary text-body border">F</kbd>
+                    </td>
+                    <td class="px-4 py-2">Причесать промпт (запятые и пробелы)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2">
+                      <kbd class="bg-body-secondary text-body border">F11</kbd>
+                    </td>
+                    <td class="px-4 py-2">На весь экран (<kbd class="bg-body-secondary text-body border">Esc</kbd> — выход)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer px-4 py-3">
+          <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Понятно</button>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
 {% endblock %}
-
 {% block js %}
-<script src="{% static 'js/vendors/easymde.min.js' %}"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const contentTextarea = document.getElementById('{{ form.content.id_for_label }}');
-  if (contentTextarea) {
-    new EasyMDE({
-      element: contentTextarea,
-      spellChecker: false,
-      minHeight: "260px",
-      status: ["lines", "words"],
-      toolbar: [
-        "bold", "italic", "heading", "|",
-        "code", "quote", "unordered-list", "ordered-list", "|",
-        "link", "table", "|",
-        "preview", "side-by-side", "fullscreen"
-      ],
-    });
-  }
-});
-</script>
+  <script src="{% static 'js/vendors/easymde.min.js' %}" defer></script>
+  <script src="{% static 'js/editor.js' %}" defer></script>
+  <script src="{% static 'js/prompt_mixer.js' %}"></script>
 {% endblock %}

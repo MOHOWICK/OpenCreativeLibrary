@@ -1,0 +1,216 @@
+<div class="fixed-bottom p-2 p-sm-3 pe-none z-3"
+     role="region"
+     aria-label="Панель массовых действий"
+     x-show="selectedCount > 0"
+     x-transition.duration.200ms
+     x-cloak>
+  <div class="container-fluid d-flex justify-content-center px-1">
+    <!-- Плавающая капсула -->
+    <div class="border rounded-pill shadow-lg px-2 py-1 px-sm-3 py-sm-2 d-flex align-items-center gap-1 gap-sm-2"
+         style="pointer-events: auto;
+                max-width: 100%;
+                background-color: rgba(var(--bs-body-bg-rgb), 0.9);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px)">
+      <!-- Левый блок: Счетчик (с озвучкой изменений) + Выбрать все -->
+      <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
+        <div class="d-inline-flex align-items-center gap-2" aria-live="polite" aria-atomic="true">
+          <span class="badge rounded-pill text-bg-primary d-inline-flex align-items-center justify-content-center fw-semibold p-0"
+                style="width: 32px;
+                       height: 32px"
+                x-text="selectedCount"></span>
+          <span class="small fw-medium text-body-secondary d-none d-md-inline">выбрано</span>
+          <span class="visually-hidden">элементов выбрано</span>
+        </div>
+        <button type="button"
+                x-on:click="selectAll()"
+                class="btn btn-sm btn-outline-primary border-0 rounded-pill px-2 fw-medium d-inline-flex align-items-center text-nowrap"
+                style="height: 32px"
+                aria-label="Выбрать все"
+                data-bs-toggle="tooltip"
+                data-bs-title="Выбрать все">
+          <i class="fa-solid fa-check-double pe-none"
+             aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Все</span>
+        </button>
+      </div>
+      <div class="vr opacity-25 d-none d-sm-block mx-1" aria-hidden="true"></div>
+      <div class="d-flex align-items-center gap-1 gap-sm-2">
+        <div class="dropup-center">
+          <button type="button"
+                  class="btn btn-sm btn-light border rounded-pill px-2 px-sm-3 fw-medium d-inline-flex align-items-center gap-1 gap-sm-2 text-nowrap"
+                  style="height: 32px"
+                  aria-label="Действия с галереей"
+                  data-bs-toggle="dropdown"
+                  data-bs-auto-close="outside"
+                  aria-expanded="false">
+            <i class="fa-regular fa-images text-primary pe-none" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Галерея</span>
+            <i class="fa-solid fa-chevron-up opacity-50 pe-none" aria-hidden="true" style="font-size: 0.6rem"></i>
+          </button>
+          <div class="dropdown-menu shadow-lg border-0 rounded-4 p-2 mb-2" style="width: 18rem">
+            {% if galleries %}
+              <div class="px-2 pt-1">
+                <div class="small fw-semibold text-body-secondary mb-2" id="gallerySelectLabel">Добавить в галерею</div>
+                <div class="d-flex gap-2 mb-2">
+                  <select name="gallery_id"
+                          aria-labelledby="gallerySelectLabel"
+                          @keydown.enter.prevent
+                          class="form-select form-select-sm rounded-3">
+                    <option value="">Выберите…</option>
+                    {% for gal in galleries %}
+                      <option value="{{ gal.id }}"
+                              {% if gal.id|stringformat:"s" == current_gallery %}selected{% endif %}>{{ gal.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit"
+                          name="action"
+                          value="add_to_gallery"
+                          class="btn btn-sm btn-primary rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0 p-0"
+                          style="width: 32px;
+                                 height: 32px"
+                          aria-label="Добавить в выбранную галерею"
+                          data-bs-toggle="tooltip"
+                          data-bs-title="Добавить">
+                    <i class="fa-solid fa-plus pe-none" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              <div x-show="selectedCount === 1 || {{ current_gallery|yesno:'true,false' }}">
+                <hr class="dropdown-divider my-1">
+                <button type="submit"
+                        name="action"
+                        value="set_cover"
+                        x-show="selectedCount === 1"
+                        x-cloak
+                        class="dropdown-item rounded-3 small py-1"><i class="fa-solid fa-image text-warning me-2" aria-hidden="true"></i>Сделать обложкой галереи</button>
+                {% if current_gallery %}
+                  <button type="submit"
+                          name="action"
+                          value="remove_from_gallery"
+                          class="dropdown-item rounded-3 small py-1 text-danger">
+                    <i class="fa-solid fa-folder-minus me-2" aria-hidden="true"></i>Убрать из текущей галереи
+                  </button>
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="p-2 text-center">
+                <div class="small text-body-secondary mb-2">У вас пока нет ни одной галереи</div>
+                <a href="{% url 'gallery_create' %}" class="btn btn-sm btn-primary rounded-pill w-100 fw-medium">
+                  <i class="fa-solid fa-folder-plus me-1" aria-hidden="true"></i>Создать галерею
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="dropup-center">
+          <button type="button"
+                  class="btn btn-sm btn-light border rounded-pill px-2 px-sm-3 fw-medium d-inline-flex align-items-center gap-1 gap-sm-2 text-nowrap"
+                  style="height: 32px"
+                  aria-label="Дополнительные действия и статус"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false">
+            <i class="fa-solid fa-wand-magic-sparkles text-secondary pe-none" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Действия</span>
+            <i class="fa-solid fa-chevron-up opacity-50 pe-none" aria-hidden="true" style="font-size: 0.6rem"></i>
+          </button>
+          <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2 mb-2">
+            <template x-if="selectedCount >= 2 && selectedCount <= 5">
+              <div>
+                <li>
+                  <h6 class="dropdown-header small">Генерация</h6>
+                </li>
+                <li>
+                  <button type="submit"
+                          name="action"
+                          value="mix_prompts"
+                          formnovalidate
+                          class="dropdown-item rounded-3 small py-1 fw-medium text-primary">
+                    <i class="fa-solid fa-shuffle me-2" aria-hidden="true"></i>Смикшировать промпты
+                  </button>
+                </li>
+                <li>
+                  <hr class="dropdown-divider my-1">
+                </li>
+              </div>
+            </template>
+            <li>
+              <h6 class="dropdown-header small">Видимость</h6>
+            </li>
+            <li>
+              <button type="submit"
+                      name="action"
+                      value="update_status"
+                      onclick="this.form.bulk_status.value='hide'"
+                      class="dropdown-item rounded-3 small py-1">
+                <i class="fa-regular fa-eye-slash me-2 text-secondary" aria-hidden="true"></i>Скрыть из ленты
+              </button>
+            </li>
+            <li>
+              <button type="submit"
+                      name="action"
+                      value="update_status"
+                      onclick="this.form.bulk_status.value='unhide'"
+                      class="dropdown-item rounded-3 small py-1">
+                <i class="fa-regular fa-eye me-2 text-success" aria-hidden="true"></i>Вернуть в ленту
+              </button>
+            </li>
+            <li>
+              <hr class="dropdown-divider my-1">
+            </li>
+            <li>
+              <h6 class="dropdown-header small">Возрастной рейтинг</h6>
+            </li>
+            <li>
+              <button type="submit"
+                      name="action"
+                      value="update_status"
+                      onclick="this.form.bulk_status.value='mature'"
+                      class="dropdown-item rounded-3 small py-1">
+                <i class="fa-solid fa-triangle-exclamation me-2 text-warning" aria-hidden="true"></i>Пометить 18+
+              </button>
+            </li>
+            <li>
+              <button type="submit"
+                      name="action"
+                      value="update_status"
+                      onclick="this.form.bulk_status.value='unmature'"
+                      class="dropdown-item rounded-3 small py-1">
+                <i class="fa-solid fa-shield-halved me-2 text-info" aria-hidden="true"></i>Снять 18+
+              </button>
+            </li>
+          </ul>
+          <input type="hidden" name="bulk_status" value="">
+        </div>
+      </div>
+      <div class="vr opacity-25 d-none d-sm-block mx-1" aria-hidden="true"></div>
+      <div class="d-flex align-items-center gap-1 flex-shrink-0">
+        <button type="submit"
+                name="action"
+                value="delete"
+                x-ref="deleteBtn"
+                formnovalidate
+                class="btn btn-sm btn-outline-danger border-0 rounded-pill px-2 px-md-3 fw-medium d-inline-flex align-items-center justify-content-center text-nowrap"
+                style="height: 32px;
+                       min-width: 32px"
+                aria-label="Удалить выбранные"
+                data-bs-toggle="tooltip"
+                data-bs-title="Удалить выбранные (Delete)"
+                onclick="return confirm('Удалить выбранные арты безвозвратно?');">
+          <i class="fa-solid fa-trash-can pe-none"
+             aria-hidden="true"></i><span class="d-none d-md-inline ms-2">Удалить</span>
+        </button>
+        <!-- Кнопка закрытия -->
+        <button type="button"
+                x-on:click="clearAll()"
+                class="btn btn-sm btn-outline-secondary border-0 rounded-circle d-inline-flex align-items-center justify-content-center p-0"
+                style="width: 32px;
+                       height: 32px"
+                aria-label="Сбросить выделение"
+                data-bs-toggle="tooltip"
+                data-bs-title="Сбросить выделение">
+          <i class="fa-solid fa-xmark pe-none" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

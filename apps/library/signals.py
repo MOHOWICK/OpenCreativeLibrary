@@ -1,12 +1,10 @@
 import logging
-from django.core.cache import cache
 from django.conf import settings
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from pathlib import Path
 
-from apps.accounts.models import User
-from .models import Artwork, Gallery, Note
+from .models import Artwork
 
 logger = logging.getLogger(__name__)
 
@@ -55,36 +53,10 @@ def delete_files_on_artwork_delete(sender, instance, **kwargs):
     Срабатывает при удалении через сайт, через админку или через код.
     """
     logger.info(
-        "Artwork '%s' (user: %s) deleted from DB. Cleaning up files...",
+        "Artwork '%s' deleted from DB. Cleaning up files...",
         instance.hash,
-        instance.user_id,
     )
     if instance.original_file:
         delete_file_and_empty_parents(instance.original_file, stop_dir_name="originals")
     if instance.thumbnail_file:
         delete_file_and_empty_parents(instance.thumbnail_file, stop_dir_name="thumbs")
-
-
-def invalidate_overview_cache(user_id: int) -> None:
-    cache.delete(f"overview_stats_user_{user_id}")
-
-
-@receiver([post_save, post_delete], sender=Artwork)
-def on_artwork_change(sender, instance, **kwargs):
-    invalidate_overview_cache(instance.user_id)
-
-
-@receiver([post_save, post_delete], sender=Gallery)
-def on_gallery_change(sender, instance, **kwargs):
-    invalidate_overview_cache(instance.user_id)
-
-
-@receiver([post_save, post_delete], sender=Note)
-def on_note_change(sender, instance, **kwargs):
-    invalidate_overview_cache(instance.user_id)
-
-
-@receiver(post_save, sender=User)
-def on_user_settings_change(sender, instance, **kwargs):
-    # Сбрасываем кеш, если пользователь обновил стоп-теги в настройках
-    invalidate_overview_cache(instance.id)

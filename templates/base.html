@@ -1,95 +1,220 @@
-{% load static i18n %}
-{% get_current_language as LANGUAGE_CODE %}
+{% load static markdown_extras %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="format-detection" content="telephone=no">
-  <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}">
-  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon-16x16.png' %}">
-  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
-  <script>
-    (() => {
-      const storedTheme = localStorage.getItem('theme') || 'auto';
-      const resolvedTheme = storedTheme === 'auto'
-        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-        : storedTheme;
-      document.documentElement.setAttribute('data-bs-theme', resolvedTheme);
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="robots" content="noindex, nofollow, noai, noimageai">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
+    <script>
+      (() => {
+        const storedTheme = localStorage.getItem('theme') || 'auto';
+        const resolvedTheme = storedTheme === 'auto' ?
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') :
+          storedTheme;
+        document.documentElement.setAttribute('data-bs-theme', resolvedTheme);
 
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) {
-        metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#212529' : '#f8f9fa');
-      }
-    })();
-  </script>
-  <title>{% if title %}{{ title }} | {% endif %}OpenCreativeLibrary</title>
-
-  <!-- Styles -->
-  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/fontawesome.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
-  <!-- Additional styles and meta tags for child pages -->
-  {% block head %}{% endblock %}
-
-  {% if debug %}
-    <script src="{% static 'js/vendors/vue.global.min.js' %}" defer></script>
-  {% else %}
-    <script src="{% static 'js/vendors/vue.global.prod.min.js' %}" defer></script>
-  {% endif %}
-  <script src="{% static 'js/vendors/bootstrap.bundle.min.js' %}" defer></script>
-  <script src="{% static 'js/theme.js' %}" defer></script>
-  <script src="{% static 'js/timeago.js' %}" defer></script>
-  <script src="{% static 'js/clipboard.js' %}" defer></script>
-  <script src="{% static 'js/main.js' %}" defer></script>
-</head>
-<body class="d-flex flex-column min-vh-100">
-  {% include '_header.html' %}
-
-  <div class="container-fluid flex-grow-1 d-flex flex-column">
-    <div class="row flex-grow-1">
-      {% include '_sidebar.html' %}
-      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 d-flex flex-column">
-        <div class="mb-4">
-          {% block content %}{% endblock %}
-        </div>
-
-        <footer class="py-3 mt-auto border-top d-flex flex-wrap gap-2 justify-content-between align-items-center text-body-secondary">
-          <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="{% url 'index' %}">
-            <span class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-2" style="width: 28px; height: 28px;">
-              <i class="fa-solid fa-images small" aria-hidden="true"></i>
-            </span>
-            <span class="small">OpenCreativeLibrary</span>
-          </a>
-
-          <div class="d-flex align-items-center gap-3 small">
-            <span class="badge bg-info-subtle border border-info-subtle text-info-emphasis rounded-pill font-monospace">v{{ APP_VERSION }}</span>
-            <a href="{% url 'about' %}" class="text-body-secondary text-decoration-none">
-              <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>{% trans "About" %}
-            </a>
-            <a
-              href="https://github.com/MOHOWICK/OpenCreativeLibrary"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-body-secondary text-decoration-none"
-              data-bs-trigger="hover"
-              data-bs-title="{% trans 'Project Source Code' %}"
-            >
-              <i class="fa-brands fa-github me-1" aria-hidden="true"></i>GitHub
-            </a>
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#212529' : '#f8f9fa');
+        }
+      })();
+    </script>
+    <title>{% if title %}{{ title }} | {% endif %}OpenCreativeLibrary</title>
+    <!-- Styles -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block head %}{% endblock %}
+    <script src="{% static 'js/vendors/alpine.min.js' %}" defer></script>
+    <script src="{% static 'js/vendors/bootstrap.bundle.min.js' %}" defer></script>
+    <script src="{% static 'js/theme.js' %}" defer></script>
+    <script src="{% static 'js/timeago.js' %}" defer></script>
+    <script src="{% static 'js/clipboard.js' %}" defer></script>
+    <script src="{% static 'js/main.js' %}" defer></script>
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    {% include "partials/_header.html" %}
+    <div class="container-fluid flex-grow-1 d-flex flex-column">
+      <div class="row flex-grow-1">
+        {% include "partials/_sidebar.html" %}
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 d-flex flex-column">
+          <div class="mb-4">
+            {% block content %}{% endblock %}
           </div>
-        </footer>
-      </main>
+          <footer class="py-3 mt-auto border-top d-flex flex-wrap gap-2 justify-content-between align-items-center text-body-secondary">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="{% url 'index' %}">
+              <span class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-2"
+                    style="width: 28px;
+                           height: 28px">
+                <i class="fa-solid fa-images small" aria-hidden="true"></i>
+              </span>
+              <span class="small">OpenCreativeLibrary</span>
+            </a>
+            <div class="d-flex align-items-center gap-3 small">
+              <span class="badge bg-info-subtle border border-info-subtle text-info-emphasis rounded-pill font-monospace"
+                    role="button"
+                    tabindex="0"
+                    title="Открыть историю изменений"
+                    data-bs-toggle="modal"
+                    data-bs-target="#changelogModal"
+                    aria-label="Открыть историю изменений">v{{ APP_VERSION }}</span>
+              <a href="{% url 'about' %}" class="text-body-secondary text-decoration-none">
+                <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>О проекте
+              </a>
+              <a href="https://github.com/MOHOWICK/OpenCreativeLibrary"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="text-body-secondary text-decoration-none"
+                 data-bs-toggle="tooltip"
+                 data-bs-trigger="hover"
+                 data-bs-title="Исходный код">
+                <i class="fa-brands fa-github me-1" aria-hidden="true"></i>GitHub
+              </a>
+            </div>
+          </footer>
+        </main>
+      </div>
     </div>
-  </div>
-
-  {% include '_messages.html' %}
-
-  <!-- Custom JS -->
-  {% block js %}{% endblock %}
-</body>
+    <div class="modal fade"
+         id="changelogModal"
+         tabindex="-1"
+         aria-labelledby="changelogModalLabel"
+         aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header">
+            <div class="d-flex align-items-center gap-2">
+              <h5 class="modal-title inline-block" id="changelogModalLabel">История изменений</h5>
+              <span class="badge bg-info-subtle border border-info-subtle text-info-emphasis rounded-pill font-monospace small">v{{ APP_VERSION }}</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body changelog-body">
+            {% if changelog_text %}
+              {{ changelog_text|markdown }}
+            {% else %}
+              <p class="text-body-secondary mb-0">Файл CHANGELOG.md пока пуст или не найден.</p>
+            {% endif %}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary rounded-3" data-bs-dismiss="modal">Закрыть</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade"
+         id="shortcutsModal"
+         tabindex="-1"
+         aria-labelledby="shortcutsModalLabel"
+         aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+          <div class="modal-header border-bottom-0 pb-1">
+            <h2 class="modal-title fs-6 fw-semibold" id="shortcutsModalLabel">
+              <i class="fa-regular fa-keyboard text-primary me-2" aria-hidden="true"></i>Горячие клавиши
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+          </div>
+          <div class="modal-body pt-2 pb-3">
+            <div class="table-responsive">
+              <table class="table table-sm table-borderless align-middle small mb-0" style="--bs-table-bg: transparent">
+                <thead>
+                  <tr class="border-bottom text-body-secondary" style="font-size: 0.75rem;">
+                    <th class="fw-medium ps-0 pb-2">Действие</th>
+                    <th class="fw-medium pb-2">Где работает</th>
+                    <th class="fw-medium text-end pe-0 pb-2">Сочетание</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-bottom">
+                    <td class="ps-0 py-2 text-body-secondary">Эта подсказка</td>
+                    <td class="py-2">
+                      <span class="badge bg-secondary bg-opacity-10 text-body-secondary fw-normal">Везде</span>
+                    </td>
+                    <td class="pe-0 py-2 text-end text-nowrap">
+                      <div class="d-inline-flex flex-column align-items-end gap-1">
+                        <span>
+                          <kbd class="bg-body-secondary text-body border">Shift</kbd> + <kbd class="bg-body-secondary text-body border">/</kbd>
+                          <span class="text-body-secondary" style="font-size: 0.72rem;">EN</span>
+                        </span>
+                        <span>
+                          <kbd class="bg-body-secondary text-body border">Shift</kbd> + <kbd class="bg-body-secondary text-body border">7</kbd>
+                          <span class="text-body-secondary" style="font-size: 0.72rem;">RU</span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-bottom">
+                    <td class="ps-0 py-2 text-body-secondary">Перейти к поиску</td>
+                    <td class="py-2">
+                      <div class="d-flex flex-wrap gap-1">
+                        <span class="badge bg-primary bg-opacity-10 text-primary fw-normal">Арты</span>
+                        <span class="badge bg-primary bg-opacity-10 text-primary fw-normal">Заметки</span>
+                      </div>
+                    </td>
+                    <td class="pe-0 py-2 text-end text-nowrap">
+                      <kbd class="bg-body-secondary text-body border">/</kbd>
+                    </td>
+                  </tr>
+                  <tr class="border-bottom">
+                    <td class="ps-0 py-2 text-body-secondary">Снять фокус / выделение</td>
+                    <td class="py-2">
+                      <div class="d-flex flex-wrap gap-1">
+                        <span class="badge bg-primary bg-opacity-10 text-primary fw-normal">Арты</span>
+                        <span class="badge bg-primary bg-opacity-10 text-primary fw-normal">Заметки</span>
+                      </div>
+                    </td>
+                    <td class="pe-0 py-2 text-end text-nowrap">
+                      <kbd class="bg-body-secondary text-body border">Esc</kbd>
+                    </td>
+                  </tr>
+                  <tr class="border-bottom">
+                    <td class="ps-0 py-2 text-body-secondary">Выделить все арты</td>
+                    <td class="py-2">
+                      <span class="badge bg-primary bg-opacity-10 text-primary fw-normal">Арты</span>
+                    </td>
+                    <td class="pe-0 py-2 text-end text-nowrap">
+                      <kbd class="bg-body-secondary text-body border">Ctrl</kbd> + <kbd class="bg-body-secondary text-body border">A</kbd>
+                    </td>
+                  </tr>
+                  <tr class="border-bottom">
+                    <td class="ps-0 py-2 text-body-secondary">Удалить выделенные</td>
+                    <td class="py-2">
+                      <span class="badge bg-primary bg-opacity-10 text-primary fw-normal">Арты</span>
+                    </td>
+                    <td class="pe-0 py-2 text-end text-nowrap">
+                      <kbd class="bg-body-secondary text-body border">Delete</kbd>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="ps-0 pt-2 pb-0 text-body-secondary">Сохранить изменения</td>
+                    <td class="pt-2 pb-0">
+                      <div class="d-flex flex-wrap gap-1">
+                        <span class="badge bg-success bg-opacity-10 text-success fw-normal">Арт</span>
+                        <span class="badge bg-success bg-opacity-10 text-success fw-normal">Галерея</span>
+                        <span class="badge bg-success bg-opacity-10 text-success fw-normal">Заметка</span>
+                        <span class="badge bg-success bg-opacity-10 text-success fw-normal">Настройки</span>
+                      </div>
+                    </td>
+                    <td class="pe-0 pt-2 pb-0 text-end text-nowrap">
+                      <kbd class="bg-body-secondary text-body border">Ctrl</kbd> + <kbd class="bg-body-secondary text-body border">S</kbd>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% include "partials/_messages.html" %}
+    <!-- Custom JS -->
+    {% block js %}{% endblock %}
+  </body>
 </html>

@@ -1,0 +1,162 @@
+{# Плашка кнопок под полем промпта #}
+<div class="mt-2 p-2 rounded-3 bg-body border border-opacity-25" :class="{ 'opacity-50': !isMix }">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <span class="small fw-medium text-body-secondary" style="font-size: 0.78rem">
+      <i class="fa-solid fa-dice {{ icon_color|default:'text-primary' }} me-1" aria-hidden="true"></i>{{ label }}
+    </span>
+    <button type="button"
+            class="btn btn-sm btn-link text-body-secondary text-decoration-none p-0 rounded-3"
+            style="font-size: 0.75rem"
+            :disabled="!isMix"
+            @click="resetWeights('{{ field }}')"
+            data-bs-toggle="tooltip"
+            data-bs-trigger="hover"
+            title="Убрать все скобки и вернуть вес 1.0">
+      <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Сброс
+    </button>
+  </div>
+  <div class="row row-cols-2 row-cols-xl-4 g-2">
+    <div class="col">
+      <button type="button"
+              class="btn btn-sm btn-success w-100 px-1 fw-medium rounded-3"
+              style="font-size: 0.76rem"
+              :disabled="!isMix"
+              @click="applyPreset('{{ field }}', 'light')"
+              data-bs-toggle="tooltip"
+              data-bs-trigger="hover"
+              title="Аккуратно выделить ~20% тегов (1.01–1.15)">
+        <i class="fa-solid fa-feather me-1 opacity-75" aria-hidden="true"></i>Лёгкий
+      </button>
+    </div>
+    <div class="col">
+      <button type="button"
+              class="btn btn-sm btn-warning w-100 px-1 fw-medium rounded-3"
+              style="font-size: 0.76rem"
+              :disabled="!isMix"
+              @click="applyPreset('{{ field }}', 'medium')"
+              data-bs-toggle="tooltip"
+              data-bs-trigger="hover"
+              title="Сбалансированный микс ~30% тегов (1.10–1.25)">
+        <i class="fa-solid fa-bolt me-1 opacity-75" aria-hidden="true"></i>Средний
+      </button>
+    </div>
+    <div class="col">
+      <button type="button"
+              class="btn btn-sm btn-danger w-100 px-1 fw-medium rounded-3"
+              style="font-size: 0.76rem"
+              :disabled="!isMix"
+              @click="applyPreset('{{ field }}', 'heavy')"
+              data-bs-toggle="tooltip"
+              data-bs-trigger="hover"
+              title="Агрессивный акцент на ~40% тегов (1.20–1.40)">
+        <i class="fa-solid fa-fire me-1 opacity-75" aria-hidden="true"></i>Сильный
+      </button>
+    </div>
+    <div class="col">
+      <div class="btn-group btn-group-sm w-100">
+        <button type="button"
+                class="btn btn-primary px-1 fw-medium rounded-start-3"
+                style="font-size: 0.76rem"
+                :disabled="!isMix"
+                @click="applyCustomBoost('{{ field }}')"
+                data-bs-toggle="tooltip"
+                data-bs-trigger="hover"
+                title="Применить ваши настроенные параметры">Свой</button>
+        <button type="button"
+                class="btn btn-outline-primary px-2 rounded-end-3"
+                style="font-size: 0.76rem;
+                       flex: 0 0 auto"
+                :disabled="!isMix"
+                data-bs-toggle="modal"
+                data-bs-target="#mixerSettingsModal-{{ field }}"
+                title="Настроить свой рандом и исключения"
+                aria-label="Настройки">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="mixerSettingsModal-{{ field }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg bg-body-tertiary">
+      <div class="modal-header border-bottom border-opacity-25 pb-3">
+        <h5 class="modal-title h6 fw-bold d-flex align-items-center gap-2">
+          <i class="fa-solid fa-sliders {{ icon_color|default:'text-primary' }}" aria-hidden="true"></i>
+          <span>Настройка рандома ({{ field|title }})</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="chance-{{ field }}" class="form-label small fw-medium mb-0">Вероятность усиления тега</label>
+            <span class="badge bg-primary-subtle text-primary-emphasis fw-semibold"
+                  x-text="settings.{{ field }}.chance + '%'"></span>
+          </div>
+          <input type="range"
+                 id="chance-{{ field }}"
+                 class="form-range"
+                 min="5"
+                 max="100"
+                 step="5"
+                 x-model.number="settings.{{ field }}.chance">
+          <div class="d-flex justify-content-between text-body-secondary" style="font-size: 0.72rem">
+            <span>Редко (5%)</span>
+            <span>Сбалансированно (30%)</span>
+            <span>Почти все (100%)</span>
+          </div>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <label class="form-label small fw-medium" for="min-weight-{{ field }}">Минимальный вес</label>
+            <input type="number"
+                   id="min-weight-{{ field }}"
+                   class="form-control form-control-sm rounded-3"
+                   step="0.01"
+                   min="0.50"
+                   max="2.00"
+                   x-model.number="settings.{{ field }}.min">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-medium" for="max-weight-{{ field }}">Максимальный вес</label>
+            <input type="number"
+                   id="max-weight-{{ field }}"
+                   class="form-control form-control-sm rounded-3"
+                   step="0.01"
+                   min="0.50"
+                   max="2.00"
+                   x-model.number="settings.{{ field }}.max">
+          </div>
+        </div>
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label small fw-medium mb-0">
+              <i class="fa-solid fa-shield-halved text-secondary me-1" aria-hidden="true"></i>Не усилять эти теги
+            </label>
+            <button type="button"
+                    class="btn btn-sm btn-link text-decoration-none p-0 rounded-3"
+                    style="font-size: 0.78rem"
+                    @click="resetIgnoreDefaults('{{ field }}')">Вернуть стандартные</button>
+          </div>
+          <textarea rows="7"
+                    class="form-control form-control-sm font-monospace rounded-3"
+                    style="font-size: 0.8rem"
+                    placeholder="Теги через запятую..."
+                    x-model="settings.{{ field }}.ignoreTags"
+                    aria-label="Список кастомных {{ field }} тегов"></textarea>
+          <div class="form-text"
+               style="font-size: 0.73rem">Эти теги всегда останутся с весом 1.0 (изменения сохраняются автоматически)</div>
+        </div>
+      </div>
+      <div class="modal-footer border-top border-opacity-25 pt-3">
+        <button type="button"
+                class="btn btn-sm btn-primary px-3 rounded-3"
+                @click="applyCustomBoost('{{ field }}')">
+          <i class="fa-solid fa-dice me-1" aria-hidden="true"></i>Применить сейчас
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" data-bs-dismiss="modal">Готово</button>
+      </div>
+    </div>
+  </div>
+</div>

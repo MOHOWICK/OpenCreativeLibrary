@@ -1,7 +1,0 @@
-Django
-django-debug-toolbar
-gunicorn
-markdown
-Pillow
-python-dotenv
-python-ulid

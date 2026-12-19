@@ -1,10 +1,9 @@
 {% extends "base_error.html" %}
-{% load i18n %}
-
-{% block content %}
-  {% trans "Access Denied" as title %}
-  {% trans "You do not have permission to view this page or access this resource." as desc %}
-  {% with error_code="403" error_title=title error_description=desc image_path="img/errors/403.jpg" %}
-    {{ block.super }}
-  {% endwith %}
+{% load static %}
+{% block title %}403 — Доступ запрещён{% endblock %}
+{% block code %}403 Forbidden{% endblock %}
+{% block cat_img %}
+  {% static 'img/errors/403.jpg' %}
 {% endblock %}
+{% block heading %}Доступ запрещён (403){% endblock %}
+{% block message %}Похоже, сессия или токен безопасности устарели. Попробуйте вернуться назад и обновить страницу.{% endblock %}

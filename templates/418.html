@@ -1,0 +1,9 @@
+{% extends "base_error.html" %}
+{% load static %}
+{% block title %}418 — Я чайник{% endblock %}
+{% block code %}418 I'm a teapot{% endblock %}
+{% block cat_img %}
+  {% static 'img/errors/418.jpg' %}
+{% endblock %}
+{% block heading %}Я чайник (418){% endblock %}
+{% block message %}Сервер отказался варить кофе для этого промпта, потому что он — чайник. Обновите страницу, чтобы всё-таки посмотреть арт.{% endblock %}

@@ -1,0 +1,49 @@
+{% if is_paginated %}
+  <nav aria-label="Навигация по страницам" class="mt-4">
+    <ul class="pagination pagination-sm justify-content-center mb-2">
+      {# Назад #}
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link rounded-start-3" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+            ← Назад
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link rounded-start-3">← Назад</span>
+        </li>
+      {% endif %}
+      {# Номера страниц #}
+      {% for page_num in elided_page_range %}
+        {% if page_num == page_obj.paginator.ELLIPSIS %}
+          <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% elif page_num == page_obj.number %}
+          <li class="page-item active" aria-current="page">
+            <span class="page-link">{{ page_num }}</span>
+          </li>
+        {% else %}
+          <li class="page-item">
+            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_num }}">
+              {{ page_num }}
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+      {# Вперёд #}
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link rounded-end-3" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+            Вперёд →
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link rounded-end-3">Вперёд →</span>
+        </li>
+      {% endif %}
+    </ul>
+    <div class="text-center text-muted small">
+      Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+    </div>
+  </nav>
+{% endif %}

@@ -1,96 +1,87 @@
 import logging
-from django.db.models import Count, Prefetch
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.utils.translation import gettext_lazy as _
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views import generic
 
-from ..models import Gallery, Artwork
+from ..models import Gallery
 from ..forms import GalleryForm
 
 logger = logging.getLogger(__name__)
 
 
-class GalleryListView(LoginRequiredMixin, ListView):
+class ListView(generic.ListView):
     model = Gallery
     template_name = "library/gallery/list.html"
     context_object_name = "galleries"
 
     def get_queryset(self):
-        cover_prefetch = Prefetch(
-            "artworks",
-            queryset=Artwork.objects.select_related("user").order_by("-uploaded_at"),
-            to_attr="prefetched_artworks",
-        )
         return (
-            Gallery.objects.filter(user=self.request.user)
+            Gallery.objects.all()
             .annotate(artworks_count=Count("artworks"))
-            .prefetch_related(cover_prefetch)
+            .select_related("cover")
             .order_by("name")
         )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["title"] = _("Galleries")
+        context["title"] = "Галереи"
         return context
 
 
-class GalleryCreateView(LoginRequiredMixin, CreateView):
+class CreateView(generic.CreateView):
     model = Gallery
     form_class = GalleryForm
     template_name = "library/gallery/create_or_edit.html"
     success_url = reverse_lazy("library:gallery_list")
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["title"] = _("Create Gallery")
+        context["title"] = "Новая галерея"
         return context
 
     def form_valid(self, form):
-        form.instance.user = self.request.user
-        messages.success(self.request, _("Gallery created successfully."))
+        messages.success(self.request, "Галерея успешно создана")
         return super().form_valid(form)
 
 
-class GalleryUpdateView(LoginRequiredMixin, UpdateView):
+class UpdateView(generic.UpdateView):
     model = Gallery
     form_class = GalleryForm
     template_name = "library/gallery/create_or_edit.html"
     success_url = reverse_lazy("library:gallery_list")
 
-    def get_queryset(self):
-        return Gallery.objects.filter(user=self.request.user)
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["title"] = _("Edit Gallery")
+        context["title"] = "Редактирование галереи"
         return context
 
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+
+        if request.POST.get("action") == "remove_cover":
+            self.object.cover = None
+            self.object.save(update_fields=["cover"])
+            messages.success(
+                request, "Превью галереи удалено (сам арт сохранён в библиотеке)."
+            )
+            return redirect(request.path)
+
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
-        messages.success(self.request, _("Gallery updated."))
+        messages.success(self.request, "Галереи обновлена")
         return super().form_valid(form)
 
 
-class GalleryDeleteView(LoginRequiredMixin, DeleteView):
+class DeleteView(generic.DeleteView):
     model = Gallery
     success_url = reverse_lazy("library:gallery_list")
-
-    def get_queryset(self):
-        return Gallery.objects.filter(user=self.request.user)
 
     def post(self, request, *args, **kwargs):
         messages.success(
-            self.request, _("Gallery deleted. Artworks inside remain in your library.")
+            self.request,
+            "Галерея удалена. Арты которые были внутри остаются в вашей библиотеке.",
         )
         return super().post(request, *args, **kwargs)

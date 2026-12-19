@@ -1,0 +1,60 @@
+- rule:
+    name: A001
+    message: Иконка <i> должна содержать атрибут aria-hidden="true"
+    patterns:
+      - '(?s)<i\b(?![^>]*aria-hidden=["'']true["''])[^>]*>'
+
+- rule:
+    name: A002
+    message: Кнопка с hidden-текстом (d-none) должна иметь aria-label
+    patterns:
+      - '(?s)<button\b(?![^>]*aria-label=)[^>]*>(?:(?!</button>).)*?\bd-none\b(?:(?!</button>).)*?</button>'
+
+- rule:
+    name: A003
+    message: Кнопка только с иконкой (без текста) должна иметь aria-label
+    patterns:
+      - '(?s)<button\b(?![^>]*aria-label=)[^>]*>\s*<i\b[^>]*>[^<]*</i>\s*</button>'
+
+- rule:
+    name: A004
+    message: Ссылка только с иконкой или d-none текстом должна иметь aria-label
+    patterns:
+      - '(?s)<a\b(?![^>]*aria-label=)[^>]*>\s*<i\b[^>]*>[^<]*</i>\s*</a>'
+      - '(?s)<a\b(?![^>]*aria-label=)[^>]*>(?:(?!</a>).)*?\bd-none\b(?:(?!</a>).)*?</a>'
+
+- rule:
+    name: A005
+    message: Поле ввода должно иметь id (для <label>) или aria-label / aria-labelledby
+    patterns:
+      - '(?s)<(input|select|textarea)\b(?![^>]*type=["'']hidden["''])(?![^>]*(?:\bid=|\baria-label=|\baria-labelledby=))[^>]*>'
+
+- rule:
+    name: A006
+    message: Кликабельный <div> или <span> (@click) недоступен с клавиатуры — добавьте role="button" и tabindex="0"
+    patterns:
+      - '(?s)<(div|span)\b[^>]*@click=(?![^>]*\btabindex=)[^>]*>'
+
+- rule:
+    name: A007
+    message: Ссылка с target="_blank" должна иметь rel="noopener noreferrer" и подсказку для скринридера
+    patterns:
+      - '(?s)<a\b[^>]*target=["'']_blank["''](?![^>]*rel=["''][^"'']*noopener)[^>]*>'
+
+- rule:
+    name: A008
+    message: Тег <nav> должен иметь атрибут aria-label для различения блоков навигации
+    patterns:
+      - '(?s)<nav\b(?![^>]*(?:\baria-label=|\baria-labelledby=))[^>]*>'
+
+- rule:
+    name: A009
+    message: Спиннер (.spinner-border / .spinner-grow) должен иметь role="status"
+    patterns:
+      - '(?s)<div\b[^>]*class=["''][^"'']*spinner-(?:border|grow)[^"'']*(?![^>]*role=["'']status["''])[^>]*>'
+
+- rule:
+    name: A010
+    message: Кнопка без явного атрибута type="..." по умолчанию отправляет форму (добавьте type="button" или type="submit")
+    patterns:
+      - '(?s)<button\b(?![^>]*\btype=)[^>]*>'

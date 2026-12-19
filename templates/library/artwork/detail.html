@@ -1,282 +1,242 @@
 {% extends "base.html" %}
-{% load static i18n %}
+{% load time_tags %}
 {% block content %}
-<style>
-  .artwork-canvas {
-    background-color: var(--bs-tertiary-bg);
-    background-image: radial-gradient(var(--bs-border-color) 1px, transparent 1px);
-    background-size: 16px 16px;
-  }
-</style>
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <a href="{% url 'library:index' %}" class="btn btn-outline-secondary btn-sm">
-    <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{% trans "Back to library" %}
-  </a>
-
-  <div class="btn-group btn-group-sm" role="group" aria-label="{% trans 'Artwork navigation' %}">
-    {% if prev_artwork %}
-      <a
-        href="{% url 'library:artwork_detail' prev_artwork.hash %}"
-        id="prev-art-link"
-        class="btn btn-outline-secondary"
-        title="{% trans 'Newer (Left Arrow)' %}"
-      >
-        <i class="fa-solid fa-chevron-left me-1" aria-hidden="true"></i>{% trans "Newer" %}
+  <div class="row g-2 align-items-center pb-3 mb-4 border-bottom">
+    {# Назад #}
+    <div class="col-auto">
+      <a href="{% url 'library:artwork_list' %}" class="btn btn-outline-secondary btn-sm rounded-3 px-3">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Назад
       </a>
-    {% else %}
-      <button type="button" class="btn btn-outline-secondary" disabled>
-        <i class="fa-solid fa-chevron-left me-1" aria-hidden="true"></i>{% trans "Newer" %}
-      </button>
-    {% endif %}
-    {% if next_artwork %}
-      <a
-        href="{% url 'library:artwork_detail' next_artwork.hash %}"
-        id="next-art-link"
-        class="btn btn-outline-secondary"
-        title="{% trans 'Older (Right Arrow)' %}"
-      >
-        {% trans "Older" %}<i class="fa-solid fa-chevron-right ms-1" aria-hidden="true"></i>
-      </a>
-    {% else %}
-      <button type="button" class="btn btn-outline-secondary" disabled>
-        {% trans "Older" %}<i class="fa-solid fa-chevron-right ms-1" aria-hidden="true"></i>
-      </button>
-    {% endif %}
-
-    <div class="btn-group btn-group-sm" role="group" aria-label="{% trans 'Artwork actions' %}">
-      <a href="{% url 'library:artwork_edit' artwork.hash %}" class="btn btn-outline-primary">
-        <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>{% trans "Edit" %}
-      </a>
-      <button
-        type="button"
-        class="btn btn-outline-danger"
-        data-bs-toggle="modal"
-        data-bs-target="#deleteArtworkModal"
-      >
-        <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>{% trans "Delete" %}
-      </button>
     </div>
-  </div>
-</div>
-<div class="row g-4">
-  <!-- Левая колонка: Изображение -->
-  <div class="col-12 col-lg-7 col-xl-8">
-    <div class="card border-0 shadow-sm bg-body-tertiary overflow-hidden">
-      <div class="d-flex align-items-center justify-content-center artwork-canvas p-3" style="min-height: 450px;">
-        <a href="{{ artwork.original_file.url }}" target="_blank" title="{% trans 'Open full size in new tab' %}">
-          <img
-            src="{{ artwork.original_file.url }}"
-            alt="Artwork {{ artwork.hash|slice:':10' }}"
-            class="img-fluid rounded"
-            style="max-height: 78vh; object-fit: contain;"
-          >
+    {# Действия #}
+    <div class="col-auto ms-auto order-lg-3">
+      <div class="d-flex gap-2">
+        <a href="{% url 'library:artwork_edit' artwork.hash %}"
+           class="btn btn-sm btn-outline-primary rounded-3 px-3"
+           data-bs-toggle="tooltip"
+           data-bs-title="Редактировать арт"
+           aria-label="Редактировать арт">
+          <i class="fa-solid fa-pen-to-square me-sm-1"
+             aria-hidden="true"></i><span class="d-none d-sm-inline">Редактировать</span>
         </a>
-      </div>
-      <div class="card-footer bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2 small text-body-secondary">
-        <div class="d-flex flex-wrap gap-3">
-          {% if artwork.width and artwork.height %}
-          <span class="small">
-            <i class="fa-solid fa-expand me-1" aria-hidden="true"></i>{{ artwork.width }} × {{ artwork.height }} px
-          </span>
-          {% endif %}
-          <span class="d-flex align-items-center">
-            <i class="fa-regular fa-clock me-1" aria-hidden="true"></i>
-            <time 
-              class="js-timeago text-body-secondary small"
-              datetime="{{ artwork.uploaded_at|date:'c' }}"
-              data-bs-toggle="tooltip"
-              data-bs-title="{{ artwork.uploaded_at|date:'d.m.Y H:i' }}"
-            >
-              <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-            </time>
-          </span>
-        </div>
-
-        <a href="{{ artwork.original_file.url }}" download="{{ artwork.hash }}.jpg" class="btn btn-sm btn-primary">
-          <i class="fa-solid fa-download me-1" aria-hidden="true"></i>{% trans "Download original" %}
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-12 col-lg-5 col-xl-4 min-w-0">
-    <div class="d-flex flex-column gap-3">
-
-      <!-- 1. Модель / Чекпоинт -->
-      <div class="card border-0 shadow-sm bg-body-tertiary">
-        <div class="card-body">
-          <div class="small text-body-secondary mb-1">{% trans "Checkpoint / Model" %}</div>
-          {% if artwork.model_name %}
-            <a
-              href="{% url 'library:index' %}?model={{ artwork.model_name|urlencode }}"
-              class="d-block fw-semibold text-decoration-none text-truncate"
-              title="{{ artwork.model_name }}"
-            >
-              <i class="fa-solid fa-cube me-1 text-primary" aria-hidden="true"></i>{{ artwork.model_name }}
-            </a>
-          {% else %}
-            <span class="small text-body-secondary fst-italic">{% trans "Unknown model" %}</span>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- 2. Positive Prompt -->
-      <div class="card border-0 shadow-sm bg-body-tertiary">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="small fw-semibold text-success">
-              <i class="fa-solid fa-circle-plus me-1" aria-hidden="true"></i>{% trans "Positive Prompt" %}
-            </span>
-            {% if artwork.positive_prompt %}
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-success py-0 px-2 copy-btn"
-                data-copy="{{ artwork.positive_prompt }}"
-              >
-                <i class="fa-regular fa-copy me-1" aria-hidden="true"></i><span>{% trans "Copy" %}</span>
-              </button>
-            {% endif %}
-          </div>
-
-          {% if artwork.positive_prompt %}
-            <div
-              id="pos-prompt-text"
-              class="p-2 rounded bg-body border small font-monospace"
-              style="max-height: 200px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere;"
-            >{{ artwork.positive_prompt }}</div>
-          {% else %}
-            <div class="small text-body-secondary fst-italic">{% trans "No positive prompt" %}</div>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- 3. Negative Prompt -->
-      <div class="card border-0 shadow-sm bg-body-tertiary">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="small fw-semibold text-danger">
-              <i class="fa-solid fa-circle-minus me-1" aria-hidden="true"></i>{% trans "Negative Prompt" %}
-            </span>
-            {% if artwork.negative_prompt %}
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-danger py-0 px-2 copy-btn"
-                data-copy="{{ artwork.negative_prompt }}"
-              >
-                <i class="fa-regular fa-copy me-1" aria-hidden="true"></i><span>{% trans "Copy" %}</span>
-              </button>
-            {% endif %}
-          </div>
-
-          {% if artwork.negative_prompt %}
-            <div
-              id="neg-prompt-text"
-              class="p-2 rounded bg-body border small font-monospace"
-              style="max-height: 150px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere;"
-            >{{ artwork.negative_prompt }}</div>
-          {% else %}
-            <div class="small text-body-secondary fst-italic">{% trans "No negative prompt" %}</div>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- 4. Параметры генерации (Сетка 2x2) -->
-      <div class="card border-0 shadow-sm bg-body-tertiary">
-        <div class="card-body">
-          <div class="small fw-semibold mb-2">{% trans "Generation Parameters" %}</div>
-          <div class="row g-2 small">
-            <div class="col-6">
-              <div class="p-2 rounded bg-body border">
-                <div class="text-body-secondary" style="font-size: 0.75rem;">{% trans "Seed" %}</div>
-                <div class="fw-medium font-monospace text-truncate" title="{{ artwork.seed|default:'' }}">{{ artwork.seed|default:"—" }}</div>
-              </div>
-            </div>
-
-            <div class="col-6">
-              <div class="p-2 rounded bg-body border">
-                <div class="text-body-secondary" style="font-size: 0.75rem;">{% trans "Steps" %}</div>
-                <div class="fw-medium font-monospace">{{ artwork.steps|default:"—" }}</div>
-              </div>
-            </div>
-
-            <div class="col-6">
-              <div class="p-2 rounded bg-body border">
-                <div class="text-body-secondary" style="font-size: 0.75rem;">{% trans "CFG Scale" %}</div>
-                <div class="fw-medium font-monospace">{{ artwork.cfg_scale|default:"—" }}</div>
-              </div>
-            </div>
-
-            <div class="col-6">
-              <div class="p-2 rounded bg-body border">
-                <div class="text-body-secondary" style="font-size: 0.75rem;">{% trans "Hash (ULID)" %}</div>
-                <div class="fw-medium font-monospace text-truncate" title="{{ artwork.hash }}">{{ artwork.hash|slice:10 }}…</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. Галереи -->
-      <div class="card border-0 shadow-sm bg-body-tertiary">
-        <div class="card-body">
-          <div class="small fw-semibold mb-2">
-            <i class="fa-solid fa-folder-open me-1 text-primary" aria-hidden="true"></i>{% trans "Galleries" %}
-          </div>
-          <div class="d-flex flex-wrap gap-1">
-            {% for gal in artwork.galleries.all %}
-              <a
-                href="{% url 'library:index' %}?gallery={{ gal.id }}"
-                class="badge bg-body text-body border text-decoration-none py-1 px-2"
-              >
-                {{ gal.name }}
-              </a>
-            {% empty %}
-              <span class="small text-body-secondary fst-italic">{% trans "Not in any gallery" %}</span>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="deleteArtworkModal" tabindex="-1" aria-labelledby="deleteArtworkModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-sm">
-    <div class="modal-content">
-      <div class="modal-header py-2">
-        <h5 class="modal-title fs-6 text-danger" id="deleteArtworkModalLabel">
-          <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>{% trans "Delete artwork?" %}
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
-      </div>
-      <div class="modal-body small">{% trans "This action cannot be undone. Both the original image and thumbnail will be permanently removed from disk." %}</div>
-      <div class="modal-footer py-2">
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-        <form action="{% url 'library:artwork_delete' artwork.hash %}" method="post" class="d-inline">
+        <form method="post"
+              action="{% url 'library:artwork_delete' artwork.hash %}"
+              class="d-inline"
+              onsubmit="return confirm('Удалить арт? Это действие нельзя отменить. Исходное изображение и его уменьшенная копия будут безвозвратно удалены с диска.');">
           {% csrf_token %}
-          <button type="submit" class="btn btn-sm btn-danger">
-            <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>{% trans "Delete permanently" %}
+          <button type="submit"
+                  class="btn btn-sm btn-outline-danger rounded-3 px-3"
+                  data-bs-toggle="tooltip"
+                  data-bs-title="Удалить арт"
+                  aria-label="Удалить арт">
+            <i class="fa-solid fa-trash-can me-sm-1"
+               aria-hidden="true"></i><span class="d-none d-sm-inline">Удалить</span>
           </button>
         </form>
       </div>
     </div>
+    {# Навигация #}
+    {% if prev_artwork or next_artwork %}
+      <div class="col-12 col-md text-center order-lg-2">
+        <div class="btn-group btn-group-sm d-flex d-lg-inline-flex" role="group">
+          <a href="{% if prev_artwork %}{% url 'library:artwork_detail' prev_artwork.hash %}{% else %}#{% endif %}"
+             id="prev-art-link"
+             class="btn btn-outline-secondary rounded-start-3 px-3 flex-fill {% if not prev_artwork %}disabled{% endif %}">
+            <i class="fa-solid fa-chevron-left me-1" aria-hidden="true"></i>Предыдущий
+          </a>
+          <a href="{% if next_artwork %}{% url 'library:artwork_detail' next_artwork.hash %}{% else %}#{% endif %}"
+             id="next-art-link"
+             class="btn btn-outline-secondary rounded-end-3 px-3 flex-fill {% if not next_artwork %}disabled{% endif %}">
+            Следующий<i class="fa-solid fa-chevron-right ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    {% endif %}
   </div>
-</div>
+  <div class="row g-4">
+    <div class="col-12 col-lg-7">
+      <div class="card border-0 shadow-sm bg-body-tertiary overflow-hidden rounded-3"
+           {% if artwork.is_mature and not settings.show_mature %}x-data="{ revealed: false }"{% endif %}>
+        <div class="position-relative overflow-hidden d-flex align-items-center justify-content-center artwork-canvas p-3"
+             style="min-height: 450px">
+          <img src="{{ artwork.original_file.url }}"
+               alt="Artwork {{ artwork.hash|slice:':10' }}"
+               {% if artwork.is_mature and not settings.show_mature %} :class="{ 'artwork-blur': !revealed }" {% endif %}
+               class="img-fluid rounded"
+               style="max-height: 78vh;
+                      object-fit: contain">
+          {% if artwork.is_mature and not app_settings.show_mature %}
+            <template x-if="!revealed">
+              <div class="artwork-mature-overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center p-3 z-1">
+                <div class="rounded-circle bg-dark bg-opacity-50 border border-light border-opacity-10 d-inline-flex align-items-center justify-content-center mb-2 text-warning"
+                     style="width: 44px;
+                            height: 44px">
+                  <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+                </div>
+                <div class="text-white fw-semibold mb-1">Mature-контент</div>
+                <div class="text-white-50 small mb-3"
+                     style="max-width: 240px;
+                            line-height: 1.3">Изображение скрыто настройками фильтрации</div>
+                <button type="button"
+                        class="btn btn-sm btn-light fw-medium rounded-pill px-4 shadow-sm"
+                        @click.prevent="revealed = true">
+                  <i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Показать
+                </button>
+              </div>
+            </template>
+            <template x-if="revealed">
+              <button type="button"
+                      @click.prevent="revealed = false"
+                      class="btn btn-sm btn-dark bg-opacity-75 border border-light border-opacity-25 rounded-pill position-absolute top-0 end-0 m-3 px-3 shadow-sm z-2"
+                      title="Скрыть обратно">
+                <i class="fa-solid fa-eye-slash me-1" aria-hidden="true"></i>Скрыть
+              </button>
+            </template>
+          {% endif %}
+        </div>
+        <div class="card-footer bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2 small text-body-secondary">
+          <div class="d-flex flex-wrap gap-3">
+            {% if artwork.width and artwork.height %}
+              <span class="small">
+                <i class="fa-solid fa-expand me-1" aria-hidden="true"></i>{{ artwork.width }} × {{ artwork.height }} px
+              </span>
+            {% endif %}
+            {% timeago_badge artwork created_label="Загружено" %}
+          </div>
+          <a href="{{ artwork.original_file.url }}" download="{{ artwork.hash }}" class="btn btn-sm btn-primary">
+            <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Скачать оригинал
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-5 min-w-0">
+      <div class="d-flex flex-column gap-3">
+        {# 1. Модель / Чекпоинт #}
+        <div class="card border-0 shadow-sm bg-body-tertiary rounded-3">
+          <div class="card-body">
+            <div class="small text-body-secondary mb-1">Checkpoint / Model</div>
+            {% if artwork.model_name %}
+              <a href="{% url 'library:artwork_list' %}?model={{ artwork.model_name|urlencode }}"
+                 class="d-block fw-semibold text-decoration-none text-truncate"
+                 title="{{ artwork.model_name }}">
+                <i class="fa-solid fa-cube me-1 text-primary" aria-hidden="true"></i>{{ artwork.model_name }}
+              </a>
+            {% else %}
+              <span class="small text-body-secondary fst-italic">Неизвестная модель</span>
+            {% endif %}
+          </div>
+        </div>
+        {# 2. Параметры генерации #}
+        <div class="card border-0 shadow-sm bg-body-tertiary">
+          <div class="card-body">
+            <div class="small fw-semibold mb-2">Параметры генерации</div>
+            <div class="row g-2 small">
+              <div class="col-4">
+                <div class="p-2 rounded-3 bg-body border">
+                  <div class="text-body-secondary" style="font-size: 0.75rem;">Seed</div>
+                  <div class="fw-medium font-monospace text-truncate"
+                       title="{{ artwork.seed|default:'' }}">{{ artwork.seed|default:"—" }}</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 rounded-3 bg-body border">
+                  <div class="text-body-secondary" style="font-size: 0.75rem;">Steps</div>
+                  <div class="fw-medium font-monospace">{{ artwork.steps|default:"—" }}</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 rounded-3 bg-body border">
+                  <div class="text-body-secondary" style="font-size: 0.75rem;">CFG Scale</div>
+                  <div class="fw-medium font-monospace">{{ artwork.cfg_scale|default:"—" }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {# 3. Positive Prompt #}
+        <div class="card border-0 shadow-sm bg-body-tertiary rounded-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-semibold text-success">
+                <i class="fa-solid fa-circle-plus me-1" aria-hidden="true"></i>Positive Prompt
+              </span>
+              {% if artwork.positive_prompt %}
+                <button type="button"
+                        class="btn btn-sm btn-outline-success py-0 px-2 copy-btn"
+                        data-copy="{{ artwork.positive_prompt }}">
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i><span class="ms-1">Копировать</span>
+                </button>
+              {% endif %}
+            </div>
+            {% if artwork.positive_prompt %}
+              <div class="form-control form-control-sm font-monospace rounded-3"
+                   style="max-height: 14rem;
+                          overflow-y: auto;
+                          white-space: pre-wrap;
+                          overflow-wrap: anywhere">{{ artwork.positive_prompt }}</div>
+            {% else %}
+              <div class="small text-body-secondary fst-italic">Отсутствует</div>
+            {% endif %}
+          </div>
+        </div>
+        {# 4. Negative Prompt #}
+        <div class="card border-0 shadow-sm bg-body-tertiary rounded-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-semibold text-danger">
+                <i class="fa-solid fa-circle-minus me-1" aria-hidden="true"></i>Negative Prompt
+              </span>
+              {% if artwork.negative_prompt %}
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger py-0 px-2 copy-btn"
+                        data-copy="{{ artwork.negative_prompt }}">
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i><span class="ms-1">Копировать</span>
+                </button>
+              {% endif %}
+            </div>
+            {% if artwork.negative_prompt %}
+              <div class="form-control form-control-sm font-monospace rounded-3"
+                   style="max-height: 7rem;
+                          overflow-y: auto;
+                          white-space: pre-wrap;
+                          overflow-wrap: anywhere">{{ artwork.negative_prompt }}</div>
+            {% else %}
+              <div class="small text-body-secondary fst-italic">Отсутствует</div>
+            {% endif %}
+          </div>
+        </div>
+        {# 5. Галереи #}
+        <div class="card border-0 shadow-sm bg-body-tertiary rounded-3">
+          <div class="card-body">
+            <div class="small fw-semibold mb-2">
+              <i class="fa-solid fa-folder-open me-1 text-primary" aria-hidden="true"></i>Галереи
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for gal in artwork.galleries.all %}
+                <a href="{% url 'library:artwork_list' %}?gallery={{ gal.id }}"
+                   class="badge {{ gal.badge_css_class }} text-decoration-none py-1 px-2">{{ gal.name }}</a>
+              {% empty %}
+                <span class="small text-body-secondary fst-italic">Нету ни в одной галерее</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}
-
 {% block js %}
-<script>
-  document.addEventListener("keydown", function (e) {
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName))
-      return;
-    if (e.code === "ArrowLeft") {
-      const prevLink = document.getElementById("prev-art-link");
-      if (prevLink) prevLink.click();
-    } else if (e.code === "ArrowRight") {
-      const nextLink = document.getElementById("next-art-link");
-      if (nextLink) nextLink.click();
-    }
-  });
-</script>
+  <script>
+    document.addEventListener("keydown", function(e) {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName))
+        return;
+      if (e.code === "ArrowLeft") {
+        const prevLink = document.getElementById("prev-art-link");
+        if (prevLink) prevLink.click();
+      } else if (e.code === "ArrowRight") {
+        const nextLink = document.getElementById("next-art-link");
+        if (nextLink) nextLink.click();
+      }
+    });
+  </script>
 {% endblock %}

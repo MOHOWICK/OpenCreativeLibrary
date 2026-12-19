@@ -22,9 +22,6 @@ DATA_DIR = BASE_DIR / ".data"
 DB_DIR = DATA_DIR / "db"
 DB_DIR.mkdir(parents=True, exist_ok=True)
 
-CACHE_DIR = DATA_DIR / "cache"
-CACHE_DIR.mkdir(parents=True, exist_ok=True)
-
 MEDIA_ROOT = DATA_DIR / "media"
 MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
 
@@ -37,6 +34,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-build-key-change-me")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
@@ -70,14 +68,9 @@ DATA_UPLOAD_MAX_NUMBER_FILES = 100
 # Application definition
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Custom Apps
-    "apps.accounts.apps.AccountsConfig",
     "apps.core.apps.CoreConfig",
     "apps.library.apps.LibraryConfig",
 ]
@@ -86,11 +79,8 @@ if DEBUG:
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -98,7 +88,6 @@ if DEBUG:
     MIDDLEWARE.append("debug_toolbar.middleware.DebugToolbarMiddleware")
 
 ROOT_URLCONF = "config.urls"
-AUTH_USER_MODEL = "accounts.User"
 
 TEMPLATES = [
     {
@@ -108,9 +97,9 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.version_context",
+                "apps.core.context_processors.changelog_context",
             ],
         },
     },
@@ -125,7 +114,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": DB_DIR / "db.sqlite3",
+        "NAME": DB_DIR / "ocl.sqlite3",
         "OPTIONS": {
             "transaction_mode": "IMMEDIATE",
             "timeout": 20,
@@ -140,53 +129,13 @@ DATABASES = {
     }
 }
 
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-        "LOCATION": CACHE_DIR,
-    }
-}
-
-
-# Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
-
-AUTH_PASSWORD_VALIDATORS = [
-    {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    },
-]
-
-# Login/Logout
-LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "index"
-LOGOUT_REDIRECT_URL = "accounts:login"
-
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
-from django.utils.translation import gettext_lazy as _
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "ru"
 TIME_ZONE = os.environ.get("TIME_ZONE", "UTC")
-USE_I18N = True
+USE_I18N = False
 USE_TZ = True
-LANGUAGE_COOKIE_NAME = "language"
-LANGUAGES = [
-    ("ru", _("Russian")),
-    ("en", _("English")),
-]
-LOCALE_PATHS = [
-    BASE_DIR / "locale",
-]
 
 # Static files (CSS, JavaScript, Images) and Media Files
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
@@ -194,17 +143,7 @@ LOCALE_PATHS = [
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-
 MEDIA_URL = "media/"
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
 
 # Messages
 from django.contrib.messages import constants as messages

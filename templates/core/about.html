@@ -1,144 +1,127 @@
 {% extends "base.html" %}
-{% load i18n %}
-
 {% block content %}
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom">
-  <div class="d-flex align-items-center gap-3">
-    <div
-      class="d-inline-flex align-items-center justify-content-center bg-info bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
-      style="width: 42px; height: 42px;"
-    >
-      <i class="fa-solid fa-circle-info fs-5" aria-hidden="true"></i>
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom">
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-inline-flex align-items-center justify-content-center bg-info bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
+           style="width: 42px;
+                  height: 42px">
+        <i class="fa-solid fa-circle-info fs-5" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h1 class="h4 fw-bold mb-1">О проекте OpenCreativeLibrary</h1>
+        <p class="small text-body-secondary mb-0">Локальная галерея и менеджер промптов для сгенерированных артов.</p>
+      </div>
     </div>
-    <div>
-      <h1 class="h4 fw-bold mb-1">{% trans "About OpenCreativeLibrary" %}</h1>
-      <p class="small text-body-secondary mb-0">
-        {% trans "Self-hosted local gallery and prompt manager for AI-generated artworks." %}
-      </p>
+    <div class="d-flex align-items-center gap-2 ms-md-auto">
+      <span class="badge bg-info-subtle border border-info-subtle text-info-emphasis rounded-pill font-monospace py-2 px-3">v{{ APP_VERSION }}</span>
+      <a href="https://github.com/MOHOWICK/OpenCreativeLibrary"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-sm btn-outline-secondary px-3 rounded-3">
+        <i class="fa-brands fa-github me-1" aria-hidden="true"></i>GitHub
+      </a>
     </div>
   </div>
-  <div class="d-flex align-items-center gap-2 ms-md-auto">
-    <span class="badge bg-info-subtle border border-info-subtle text-info-emphasis rounded-pill font-monospace py-2 px-3">v{{ APP_VERSION }}</span>
-    <a
-      href="https://github.com/MOHOWICK/OpenCreativeLibrary"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="btn btn-sm btn-outline-secondary px-3"
-    >
-      <i class="fa-brands fa-github me-1" aria-hidden="true"></i>GitHub
-    </a>
-  </div>
-</div>
-
-<div class="row g-4">
-  <div class="col-12 col-lg-8">
-    <div class="card border shadow-sm rounded-4 mb-4">
-      <div class="card-body p-4">
-        <h2 class="h6 fw-bold mb-3">{% trans "What is this project?" %}</h2>
-        <p class="text-body-secondary small mb-3">
-          {% trans "OpenCreativeLibrary is a fast, privacy-first local archive designed for Stable Diffusion, Flux, Illustrious, and ComfyUI creators. Keep your generations, prompts, seeds, and workflow notes organized on your own hardware without cloud dependencies." %}
-        </p>
-
-        <div class="row g-3 mt-1">
-          <div class="col-12 col-sm-6">
-            <div class="p-3 rounded-3 bg-body-tertiary h-100">
-              <div class="fw-semibold small mb-1">
-                <i class="fa-solid fa-shield-halved text-success me-2" aria-hidden="true"></i>{% trans "100% Local & Private" %}
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card border shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-3">Что это за проект?</h2>
+          <p class="text-body-secondary small mb-3">
+            OpenCreativeLibrary — это быстрый и приватный локальный архив для авторов, работающих в ComfyUI. Храните свои генерации, промпты, сиды и заметки по воркфлоу на собственном устройстве без облачных зависимостей.
+          </p>
+          <div class="row g-3 mt-1">
+            <div class="col-12 col-sm-6">
+              <div class="p-3 rounded-3 bg-body-tertiary h-100">
+                <div class="fw-semibold small mb-1">
+                  <i class="fa-solid fa-shield-halved text-success me-2" aria-hidden="true"></i>100% локально и приватно
+                </div>
+                <p class="text-body-secondary small mb-0">
+                  Все изображения, метаданные и база SQLite хранятся локально в вашем Docker-томе.
+                </p>
               </div>
-              <p class="text-body-secondary small mb-0">
-                {% trans "All images, metadata, and SQLite database stay locally in your Docker volume." %}
-              </p>
             </div>
-          </div>
-
-          <div class="col-12 col-sm-6">
-            <div class="p-3 rounded-3 bg-body-tertiary h-100">
-              <div class="fw-semibold small mb-1">
-                <i class="fa-solid fa-wand-magic-sparkles text-primary me-2" aria-hidden="true"></i>{% trans "Auto Metadata Parsing" %}
+            <div class="col-12 col-sm-6">
+              <div class="p-3 rounded-3 bg-body-tertiary h-100">
+                <div class="fw-semibold small mb-1">
+                  <i class="fa-solid fa-wand-magic-sparkles text-primary me-2"
+                     aria-hidden="true"></i>Автопарсинг метаданных
+                </div>
+                <p class="text-body-secondary small mb-0">
+                  Автоматически извлекает positive и negative промпты, seed, steps, CFG scale и названия чекпоинтов.
+                </p>
               </div>
-              <p class="text-body-secondary small mb-0">
-                {% trans "Automatically extracts prompts, negative prompts, seed, steps, CFG scale, and checkpoint names." %}
-              </p>
             </div>
-          </div>
-
-          <div class="col-12 col-sm-6">
-            <div class="p-3 rounded-3 bg-body-tertiary h-100">
-              <div class="fw-semibold small mb-1">
-                <i class="fa-solid fa-folder-tree text-info me-2" aria-hidden="true"></i>{% trans "Galleries & Notes" %}
+            <div class="col-12 col-sm-6">
+              <div class="p-3 rounded-3 bg-body-tertiary h-100">
+                <div class="fw-semibold small mb-1">
+                  <i class="fa-solid fa-folder-tree text-info me-2" aria-hidden="true"></i>Галереи и заметки
+                </div>
+                <p class="text-body-secondary small mb-0">
+                  Группируйте арты в тематические подборки и сохраняйте удачные связки тегов и шпаргалки.
+                </p>
               </div>
-              <p class="text-body-secondary small mb-0">
-                {% trans "Group artworks into themed boards and save reusable prompt snippets and cheat sheets." %}
-              </p>
             </div>
-          </div>
-
-          <div class="col-12 col-sm-6">
-            <div class="p-3 rounded-3 bg-body-tertiary h-100">
-              <div class="fw-semibold small mb-1">
-                <i class="fa-solid fa-chart-pie text-warning me-2" aria-hidden="true"></i>{% trans "Generation Analytics" %}
+            <div class="col-12 col-sm-6">
+              <div class="p-3 rounded-3 bg-body-tertiary h-100">
+                <div class="fw-semibold small mb-1">
+                  <i class="fa-solid fa-chart-pie text-warning me-2" aria-hidden="true"></i>Аналитика генераций
+                </div>
+                <p class="text-body-secondary small mb-0">
+                  Отслеживайте самые популярные модели, разрешения и топ тегов с настраиваемым стоп-листом.
+                </p>
               </div>
-              <p class="text-body-secondary small mb-0">
-                {% trans "Track your most used models, resolutions, and top tags with customizable stop-lists." %}
-              </p>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="col-12 col-lg-4">
-    <div class="card border shadow-sm rounded-4 mb-4">
-      <div class="card-body p-4">
-        <h2 class="h6 fw-bold mb-3">{% trans "Tech Stack" %}</h2>
-        <ul class="list-unstyled small text-body-secondary d-flex flex-column gap-2 mb-0">
-          <li class="d-flex justify-content-between">
-            <span>Backend</span>
-            <span class="fw-medium text-body">Python 3.13 & Django</span>
-          </li>
-          <li class="d-flex justify-content-between">
-            <span>Database</span>
-            <span class="fw-medium text-body">SQLite (WAL mode)</span>
-          </li>
-          <li class="d-flex justify-content-between">
-            <span>Frontend</span>
-            <span class="fw-medium text-body">Bootstrap 5.3, Vue 3, Chart.js</span>
-          </li>
-          <li class="d-flex justify-content-between">
-            <span>Deployment</span>
-            <span class="fw-medium text-body">Docker, Gunicorn, Nginx</span>
-          </li>
-        </ul>
+    <div class="col-12 col-lg-4">
+      <div class="card border shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-3">Технологический стек</h2>
+          <ul class="list-unstyled small text-body-secondary d-flex flex-column gap-2 mb-0">
+            <li class="d-flex justify-content-between">
+              <span>Бэкенд</span>
+              <span class="fw-medium text-body">Python 3.13 и Django</span>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>База данных</span>
+              <span class="fw-medium text-body">SQLite (режим WAL)</span>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>Фронтенд</span>
+              <span class="fw-medium text-body">Bootstrap 5.3, Alpine.js, Chart.js, Masonry.js, EasyMDE</span>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>Деплой</span>
+              <span class="fw-medium text-body">Docker (single-user), Gunicorn, Nginx</span>
+            </li>
+          </ul>
+        </div>
       </div>
-    </div>
-
-    <div class="card border shadow-sm rounded-4">
-      <div class="card-body p-4">
-        <h2 class="h6 fw-bold mb-2">{% trans "Open Source" %}</h2>
-        <p class="small text-body-secondary mb-3">
-          {% trans "Distributed under the MIT License. Feel free to fork, star, or submit issues on GitHub." %}
-        </p>
-        <div class="d-grid gap-2">
-          <a
-            href="https://github.com/MOHOWICK/OpenCreativeLibrary"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-sm btn-primary"
-          >
-            <i class="fa-brands fa-github me-1" aria-hidden="true"></i>{% trans "View Source Code" %}
-          </a>
-          <a
-            href="https://github.com/MOHOWICK/OpenCreativeLibrary/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-sm btn-outline-secondary"
-          >
-            <i class="fa-solid fa-bug me-1" aria-hidden="true"></i>{% trans "Report an Issue" %}
-          </a>
+      <div class="card border shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-2">Открытый исходный код</h2>
+          <p class="small text-body-secondary mb-3">
+            Распространяется по лицензии MIT. Вы можете свободно форкнуть репозиторий, поставить звезду или сообщить о проблеме на GitHub.
+          </p>
+          <div class="d-grid gap-2">
+            <a href="https://github.com/MOHOWICK/OpenCreativeLibrary"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-sm btn-primary rounded-3">
+              <i class="fa-brands fa-github me-1" aria-hidden="true"></i>Исходный код
+            </a>
+            <a href="https://github.com/MOHOWICK/OpenCreativeLibrary/issues"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-sm btn-outline-secondary rounded-3">
+              <i class="fa-solid fa-bug me-1" aria-hidden="true"></i>Сообщить об ошибке
+            </a>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 {% endblock %}

@@ -1,255 +1,247 @@
-{% extends 'base.html' %}
-{% load static i18n %}
+{% extends "base.html" %}
+{% load static %}
 {% block content %}
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom">
-  <div class="d-flex align-items-center gap-3">
-    <div
-      class="d-inline-flex align-items-center justify-content-center bg-success bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
-      style="width: 42px; height: 42px;"
-    >
-      <i class="fa-solid fa-chart-pie fs-5" aria-hidden="true"></i>
-    </div>
-    <div>
-      <h1 class="h4 fw-bold mb-1">{% trans "Overview" %}</h1>
-      <p class="small text-body-secondary mb-0">
-        {% trans "Recent generations, model usage, and library statistics." %}
-      </p>
-    </div>
-  </div>
-  <div class="d-flex align-items-center gap-2 ms-md-auto">
-    {% include "library/artwork/partials/uploader.html" %}
-  </div>
-</div>
-
-<!-- 1. KPI-карточки + средние параметры с тултипами -->
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-4 col-xl-2">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-3 d-flex align-items-center gap-3">
-        <div class="bg-primary-subtle text-primary-emphasis rounded-3 p-2 px-3">
-          <i class="fa-solid fa-images" aria-hidden="true"></i>
-        </div>
-        <div>
-          <div class="small text-body-secondary">{% trans "Artworks" %}</div>
-          <div class="h5 fw-bold mb-0">{{ total_artworks }}</div>
-        </div>
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom">
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-inline-flex align-items-center justify-content-center bg-success bg-gradient text-white rounded-3 shadow-sm flex-shrink-0"
+           style="width: 42px;
+                  height: 42px">
+        <i class="fa-solid fa-chart-pie fs-5" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h1 class="h4 fw-bold mb-1">Обзор</h1>
+        <p class="small text-body-secondary mb-0">
+          Последние генерации, использование моделей и статистика библиотеки.
+        </p>
       </div>
     </div>
   </div>
-
-  <div class="col-6 col-lg-4 col-xl-2">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-3 d-flex align-items-center gap-3">
-        <div class="bg-success-subtle text-success-emphasis rounded-3 p-2 px-3">
-          <i class="fa-solid fa-microchip" aria-hidden="true"></i>
-        </div>
-        <div>
-          <div class="small text-body-secondary">{% trans "Models" %}</div>
-          <div class="h5 fw-bold mb-0">{{ total_models }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-4 col-xl-2">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-3 d-flex align-items-center gap-3">
-        <div class="bg-info-subtle text-info-emphasis rounded-3 p-2 px-3">
-          <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
-        </div>
-        <div>
-          <div class="small text-body-secondary">{% trans "Galleries" %}</div>
-          <div class="h5 fw-bold mb-0">{{ total_galleries }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-4 col-xl-2">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-3 d-flex align-items-center gap-3">
-        <div class="bg-warning-subtle text-warning-emphasis rounded-3 p-2 px-3">
-          <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
-        </div>
-        <div>
-          <div class="small text-body-secondary">{% trans "Notes" %}</div>
-          <div class="h5 fw-bold mb-0">{{ total_notes }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-4 col-xl-2">
-    <div
-      class="card border shadow-sm rounded-4 h-100"
-      data-bs-toggle="tooltip"
-      data-bs-placement="top"
-      title="{% trans 'Average number of sampling steps across all generations' %}"
-    >
-      <div class="card-body p-3 d-flex align-items-center gap-3">
-        <div class="bg-secondary-subtle text-secondary-emphasis rounded-3 p-2 px-3">
-          <i class="fa-solid fa-stairs" aria-hidden="true"></i>
-        </div>
-        <div>
-          <div class="small text-body-secondary">
-            {% trans "Avg Steps" %} <i class="fa-regular fa-circle-question opacity-75" aria-hidden="true"></i>
+  {# 1. KPI-карточки + средние параметры с тултипами #}
+  <div class="row g-2 mb-4">
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary-emphasis rounded-3"
+               style="width: 42px;
+                      height: 42px">
+            <i class="fa-solid fa-images" aria-hidden="true"></i>
           </div>
-          <div class="h5 fw-bold mb-0">{{ avg_steps|default:"—" }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-4 col-xl-2">
-    <div
-      class="card border shadow-sm rounded-4 h-100"
-      data-bs-toggle="tooltip"
-      data-bs-placement="top"
-      title="{% trans 'Average Classifier-Free Guidance (CFG) scale across all generations' %}"
-    >
-      <div class="card-body p-3 d-flex align-items-center gap-3">
-        <div class="bg-danger-subtle text-danger-emphasis rounded-3 p-2 px-3">
-          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-        </div>
-        <div>
-          <div class="small text-body-secondary">
-            {% trans "Avg CFG" %} <i class="fa-regular fa-circle-question opacity-75" aria-hidden="true"></i>
+          <div>
+            <div class="small text-body-secondary">Арты</div>
+            <div class="h5 fw-bold mb-0">{{ total_artworks }}</div>
           </div>
-          <div class="h5 fw-bold mb-0">{{ avg_cfg|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success-emphasis rounded-3"
+               style="width: 42px;
+                      height: 42px">
+            <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="small text-body-secondary">Модели</div>
+            <div class="h5 fw-bold mb-0">{{ total_models }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="d-inline-flex align-items-center justify-content-center bg-info-subtle text-info-emphasis rounded-3"
+               style="width: 42px;
+                      height: 42px">
+            <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="small text-body-secondary">Галереи</div>
+            <div class="h5 fw-bold mb-0">{{ total_galleries }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="d-inline-flex align-items-center justify-content-center bg-warning-subtle text-warning-emphasis rounded-3"
+               style="width: 42px;
+                      height: 42px">
+            <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="small text-body-secondary">Заметки</div>
+            <div class="h5 fw-bold mb-0">{{ total_notes }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card border shadow-sm rounded-4 h-100"
+           data-bs-toggle="tooltip"
+           data-bs-placement="top"
+           title="Среднее количество шагов сэмплирования по всем генерациям">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="d-inline-flex align-items-center justify-content-center bg-secondary-subtle text-secondary-emphasis rounded-3"
+               style="width: 42px;
+                      height: 42px">
+            <i class="fa-solid fa-stairs" aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="small text-body-secondary">
+              Шаги <i class="fa-regular fa-circle-question opacity-75" aria-hidden="true"></i>
+            </div>
+            <div class="h5 fw-bold mb-0">{{ avg_steps|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card border shadow-sm rounded-4 h-100"
+           data-bs-toggle="tooltip"
+           data-bs-placement="top"
+           title="Среднее значение Classifier-Free Guidance (CFG) по всем генерациям">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+          <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger-emphasis rounded-3"
+               style="width: 42px;
+                      height: 42px">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="small text-body-secondary">
+              CFG <i class="fa-regular fa-circle-question opacity-75" aria-hidden="true"></i>
+            </div>
+            <div class="h5 fw-bold mb-0">{{ avg_cfg|default:"—" }}</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
-
-<!-- 2. Последние 5 артов (исправлен тёмный оверлей) -->
-<div class="card border shadow-sm rounded-4 mb-4">
-  <div class="card-body p-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h6 fw-bold mb-0">
-        <i class="fa-solid fa-clock-rotate-left text-primary me-2" aria-hidden="true"></i>{% trans "Recent Artworks" %}
-      </h2>
-      <a href="{% url 'library:index' %}" class="small fw-medium text-decoration-none">
-        {% trans "View all" %} <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-      </a>
+  {# 2. Последние 5 артов (исправлен тёмный оверлей) #}
+  <div class="card border shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="fa-solid fa-clock-rotate-left text-primary me-2" aria-hidden="true"></i>Последние работы
+        </h2>
+        <a href="{% url 'library:artwork_list' %}" class="small fw-medium text-decoration-none">
+          Посмотреть все<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+      {% if recent_artworks %}
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
+          {% for art in recent_artworks %}
+            <div class="col">
+              <a href="{{ art.get_absolute_url }}"
+                 class="d-block position-relative rounded-3 overflow-hidden border shadow-sm ratio ratio-1x1 bg-body-tertiary text-decoration-none">
+                <img src="{% if art.thumbnail_file %}{{ art.thumbnail_file.url }}{% else %}{{ art.original_file.url }}{% endif %}"
+                     alt="{{ art.model_name|default:'Artwork' }}"
+                     class="object-fit-cover w-100 h-100"
+                     loading="lazy">
+                {% if art.model_name %}
+                  <span class="position-absolute bottom-0 start-0 end-0 px-2 py-1 bg-dark bg-opacity-75 text-white text-truncate"
+                        style="font-size: 0.7rem;
+                               top: auto;
+                               height: auto">{{ art.model_name }}</span>
+                {% endif %}
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-body-secondary mb-0">Работы еще не загружены.</p>
+      {% endif %}
     </div>
-
-    {% if recent_artworks %}
-      <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3">
-        {% for art in recent_artworks %}
-          <div class="col">
-            <a href="{{ art.get_absolute_url }}" class="d-block position-relative rounded-3 overflow-hidden border shadow-sm ratio ratio-1x1 bg-body-tertiary text-decoration-none">
-              <img
-                src="{% if art.thumbnail_file %}{{ art.thumbnail_file.url }}{% else %}{{ art.original_file.url }}{% endif %}"
-                alt="{{ art.model_name|default:'Artwork' }}"
-                class="object-fit-cover w-100 h-100"
-                loading="lazy"
-              >
-              {% if art.model_name %}
-                <span
-                  class="position-absolute bottom-0 start-0 end-0 px-2 py-1 bg-dark bg-opacity-75 text-white text-truncate"
-                  style="font-size: 0.7rem; top: auto; height: auto;"
-                >
-                  {{ art.model_name }}
-                </span>
-              {% endif %}
+  </div>
+  {# 3. Основные графики (Топ моделей + Активные дни + Ориентация) #}
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-lg-5">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-ranking-star text-success me-2" aria-hidden="true"></i>Топ 10 моделей
+          </h2>
+          <div style="height: 260px;">
+            <canvas id="modelsChart" role="img" aria-label="График топ 10 моделей"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-3">
+            <i class="fa-solid fa-chart-line text-primary me-2" aria-hidden="true"></i>Недавние активные дни
+          </h2>
+          <div style="height: 260px;">
+            <canvas id="activityChart" role="img" aria-label="График активных дней"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-3">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-3">
+            <i class="fa-solid fa-crop-simple text-info me-2" aria-hidden="true"></i>Форматы
+          </h2>
+          <div style="height: 260px;">
+            <canvas id="aspectChart" role="img" aria-label="График популярных форматов изображений"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {# 4. Топ-теги на Chart.js (кликабельные) #}
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">
+              <i class="fa-solid fa-tags text-success me-2" aria-hidden="true"></i>Топ 10 положительных тегов
+            </h2>
+            <a href="{% url "settings" %}#id_ignored_positive_tags"
+               class="small text-body-secondary text-decoration-none"
+               data-bs-toggle="tooltip"
+               data-bs-title="Настройка Positive тегов"
+               aria-label="Настройка Positive тегов">
+              <i class="fa-solid fa-gear" aria-hidden="true"></i>
             </a>
           </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="small text-body-secondary mb-0">{% trans "No artworks uploaded yet." %}</p>
-    {% endif %}
-  </div>
-</div>
-
-<!-- 3. Основные графики (Топ моделей + Активные дни + Ориентация) -->
-<div class="row g-4 mb-4">
-  <div class="col-12 col-lg-5">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h6 fw-bold mb-0">
-            <i class="fa-solid fa-ranking-star text-success me-2" aria-hidden="true"></i>{% trans "Top Models" %}
-          </h2>
-          <span class="small text-body-secondary">{% trans "Click bar to filter" %}</span>
+          <div style="height: 360px;">
+            <canvas id="posTagsChart" role="img" aria-label="График топ 10 положительных тегов"></canvas>
+          </div>
         </div>
-        <div style="height: 260px;">
-          <canvas id="modelsChart"></canvas>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">
+              <i class="fa-solid fa-ban text-danger me-2" aria-hidden="true"></i>Топ 10 негативных тегов
+            </h2>
+            <a href="{% url "settings" %}#id_ignored_negative_tags"
+               class="small text-body-secondary text-decoration-none"
+               data-bs-toggle="tooltip"
+               data-bs-title="Настройка Negative тегов"
+               aria-label="Настройка Negative тегов">
+              <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div style="height: 360px;">
+            <canvas id="negTagsChart" role="img" aria-label="График топ 10 негативных тегов"></canvas>
+          </div>
         </div>
       </div>
     </div>
   </div>
-
-  <div class="col-12 col-lg-4">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-4">
-        <h2 class="h6 fw-bold mb-3">
-          <i class="fa-solid fa-chart-line text-primary me-2" aria-hidden="true"></i>{% trans "Recent Active Days" %}
-        </h2>
-        <div style="height: 260px;">
-          <canvas id="activityChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-12 col-lg-3">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-4">
-        <h2 class="h6 fw-bold mb-3">
-          <i class="fa-solid fa-crop-simple text-info me-2" aria-hidden="true"></i>{% trans "Aspect Ratio" %}
-        </h2>
-        <div style="height: 260px;">
-          <canvas id="aspectChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 4. Топ-теги на Chart.js (кликабельные) -->
-<div class="row g-4">
-  <div class="col-12 col-lg-6">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h6 fw-bold mb-0">
-            <i class="fa-solid fa-tags text-success me-2" aria-hidden="true"></i>{% trans "Top Positive Tags" %}
-          </h2>
-          <a href="{% url 'accounts:settings' %}" class="small text-body-secondary text-decoration-none" title="{% trans 'Configure ignored tags' %}">
-            <i class="fa-solid fa-gear" aria-hidden="true"></i>
-          </a>
-        </div>
-        <div style="height: 360px;">
-          <canvas id="posTagsChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-12 col-lg-6">
-    <div class="card border shadow-sm rounded-4 h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h6 fw-bold mb-0">
-            <i class="fa-solid fa-ban text-danger me-2" aria-hidden="true"></i>{% trans "Top Negative Tags" %}
-          </h2>
-          <a href="{% url 'accounts:settings' %}" class="small text-body-secondary text-decoration-none" title="{% trans 'Configure ignored tags' %}">
-            <i class="fa-solid fa-gear" aria-hidden="true"></i>
-          </a>
-        </div>
-        <div style="height: 360px;">
-          <canvas id="negTagsChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 {% endblock %}
-
 {% block js %}
-{{ chart_data|json_script:"overview-chart-data" }}
-<script src="{% static 'js/vendors/chart.umd.min.js' %}"></script>
-<script src="{% static 'js/overview.js' %}"></script>
+  {{ chart_data|json_script:"overview-chart-data" }}
+  <script src="{% static 'js/vendors/chart.umd.min.js' %}"></script>
+  <script src="{% static 'js/overview.js' %}"></script>
 {% endblock %}
