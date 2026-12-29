@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencreativelibrary"
+version = "0.1.0"
+description = "Ваша личная библиотека для артов и промптов. Больше не забывайте удачные формулировки и лайфхаки генераций. Локальное хранение, никаких облаков. Open-source, легко форкнуть и адаптировать под себя."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+
+dependencies = [
+    "Django>=6.1.4,<6.2",
+    "gunicorn>=27.0.1,<28.0",
+    "markdown>=3.11.5,<4.0",
+    "Pillow>=13.0.0,<14.0",
+    "python-dotenv>=1.2.5,<2.0",
+    "python-ulid>=4.2.0,<5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "django-debug-toolbar>=9.0.0,<10.0",
+    "djlint>=1.54.21,<2.0",
+    "black>=26.12.0,<27.0",
+]
+
+[tool.setuptools]
+py-modules = []
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+extend-exclude = '''
+/(
+    migrations
+)/
+'''
+
+[tool.djlint]
+profile = "django"
+indent = 2
+max_line_length = 120
+max_attribute_length = 100
+format_css = true
+format_js = true
+format_attribute_template_tags = false
+use_gitignore = true
+ignore = [
+  "H006",
+  "H014",
+  "H021",
+  "H030",
+]
+
+[tool.djlint.js]
+indent_size = 2
+
+[tool.djlint.css]
+indent_size = 2
