@@ -1,0 +1,49 @@
+# Git и GitHub
+.git
+.gitignore
+.gitkeep
+.github/
+
+# Python и кеши утилит
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Django и локальные данные
+*.log
+db.sqlite3
+.data/
+staticfiles/
+
+# Среда и секреты
+.env
+.env.*
+
+# Docker и инфраструктура
+Dockerfile
+docker-compose.yml
+.dockerignore
+nginx/
+Makefile
+
+# Документация
+docs/
+README.md
+LICENSE
+
+# IDE и ОС
+.djlint_rules.yaml
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

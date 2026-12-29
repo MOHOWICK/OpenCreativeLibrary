@@ -1,0 +1,29 @@
+name: Open-Creative-Library
+services:
+  web:
+    build: .
+    image: ocl-web:latest
+    container_name: ocl-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./.data:/app/.data
+      - staticfiles_vol:/app/staticfiles
+
+  nginx:
+    image: nginx:alpine
+    container_name: ocl-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
+      - staticfiles_vol:/app/staticfiles:ro
+      - ./.data/media:/app/.data/media:ro
+    depends_on:
+      - web
+
+volumes:
+  staticfiles_vol:
