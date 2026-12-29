@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}OpenCreativeLibrary — Личная библиотека артов и промптов{% endblock title %}
+{% block content %}
+  <div class="container py-4">
+    {# Главный Hero-блок #}
+    <div class="p-4 p-md-5 mb-5 rounded-4 bg-body-tertiary border text-center shadow-sm">
+      <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary-subtle text-primary-emphasis small fw-semibold mb-3">
+        <i class="fa-solid fa-server" aria-hidden="true"></i>
+        <span>Self-Hosted • 100% Локально • Open-Source</span>
+      </div>
+      <h1 class="display-5 fw-bold mb-3">Ваша личная библиотека для артов и промптов</h1>
+      <p class="lead text-body-secondary mx-auto mb-4" style="max-width: 680px;">
+        Больше не забывайте удачные формулировки, параметры и лайфхаки генераций из ComfyUI и StabilityMatrix.
+        Все файлы, метаданные и база хранятся строго на вашем устройстве — без облаков и подписок.
+      </p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg px-4">
+          <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Войти в библиотеку
+        </a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg px-4">
+          <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Создать профиль
+        </a>
+        <a href="https://github.com/MOHOWICK/OpenCreativeLibrary"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-secondary btn-lg px-4">
+          <i class="fa-brands fa-github me-2"
+             aria-hidden="true"></i>GitHub проекта<span class="visually-hidden">(откроется в новой вкладке)</span>
+        </a>
+      </div>
+    </div>
+    {# Карточки ключевых возможностей #}
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary fs-4 mb-3"
+                 style="width: 48px;
+                        height: 48px">
+              <i class="fa-solid fa-hard-drive" aria-hidden="true"></i>
+            </div>
+            <h5 class="card-title fw-bold">Полная приватность</h5>
+            <p class="card-text text-body-secondary mb-0">
+              Никаких сторонних серверов и телеметрии. Оригиналы изображений, превью и база SQLite лежат только на вашем диске.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success fs-4 mb-3"
+                 style="width: 48px;
+                        height: 48px">
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+            </div>
+            <h5 class="card-title fw-bold">Промпты и статистика</h5>
+            <p class="card-text text-body-secondary mb-0">
+              Храните удачные связки тегов, заметки и воркфлоу. Гибкие списки исключений помогают анализировать только важные токены.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-danger-subtle text-danger fs-4 mb-3"
+                 style="width: 48px;
+                        height: 48px">
+              <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+            </div>
+            <h5 class="card-title fw-bold">Разделение режимов</h5>
+            <p class="card-text text-body-secondary mb-0">
+              Независимые профили пользователей и встроенная фильтрация mature-контента защищают от случайного показа лишнего.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

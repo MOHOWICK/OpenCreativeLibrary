@@ -1,0 +1,9 @@
+{% extends "base_error.html" %}
+{% load static %}
+{% block title %}404 — Страница не найдена{% endblock %}
+{% block code %}404 Not Found{% endblock %}
+{% block cat_img %}
+  {% static 'img/errors/404.jpg' %}
+{% endblock %}
+{% block heading %}Ничего не найдено (404){% endblock %}
+{% block message %}Заметка или арт были удалены, либо в адресе закралась опечатка.{% endblock %}

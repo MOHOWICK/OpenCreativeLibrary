@@ -1,0 +1,9 @@
+{% extends "base_error.html" %}
+{% load static %}
+{% block title %}500 — Ошибка сервера{% endblock %}
+{% block code %}500 Internal Server Error{% endblock %}
+{% block cat_img %}
+  {% static 'img/errors/500.jpg' %}
+{% endblock %}
+{% block heading %}Что-то пошло не так (500){% endblock %}
+{% block message %}Внутренняя ошибка при обработке запроса. Попробуйте обновить страницу чуть позже.{% endblock %}

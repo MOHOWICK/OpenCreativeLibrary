@@ -1,0 +1,9 @@
+{% extends "base_error.html" %}
+{% load static %}
+{% block title %}403 — Доступ запрещён{% endblock %}
+{% block code %}403 Forbidden{% endblock %}
+{% block cat_img %}
+  {% static 'img/errors/403.jpg' %}
+{% endblock %}
+{% block heading %}Доступ запрещён (403){% endblock %}
+{% block message %}Похоже, сессия или токен безопасности устарели. Попробуйте вернуться назад и обновить страницу.{% endblock %}

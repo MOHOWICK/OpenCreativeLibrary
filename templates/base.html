@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="robots" content="noindex, nofollow, noai, noimageai">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#212529" />
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
+    <script>
+      (() => {
+        const stored = localStorage.getItem("theme") || "auto";
+        const resolved =
+          stored === "auto" ?
+          window.matchMedia("(prefers-color-scheme: dark)").matches ?
+          "dark" :
+          "light" :
+          stored;
+        document.documentElement.setAttribute("data-bs-theme", resolved);
+
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", resolved === "dark" ? "#212529" : "#f8f9fa");
+        }
+      })();
+    </script>
+    <title>{% if title %}{{ title }} | {% endif %}OpenCreativeLibrary</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/vendors/alpine.min.js' %}" defer></script>
+    <script src="{% static 'js/vendors/bootstrap.bundle.min.js' %}" defer></script>
+    <script src="{% static 'js/theme.js' %}" defer></script>
+    <script src="{% static 'js/main.js' %}" defer></script>
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    {% include "partials/_header.html" %}
+    <main class="flex-grow-1 py-4">
+      {% block content %}
+      {% endblock content %}
+    </main>
+    {% include "partials/_footer.html" %}
+    {% include "partials/_messages.html" %}
+    {% block extra_js %}
+    {% endblock extra_js %}
+  </body>
+</html>

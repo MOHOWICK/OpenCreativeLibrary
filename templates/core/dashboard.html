@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — OpenCreativeLibrary{% endblock title %}
+{% block content %}
+  <div class="container">
+    {# Приветственная шапка и быстрые действия #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Привет, {{ user.first_name|default:user.username }}!</h2>
+        <p class="text-body-secondary small mb-0">
+          Режим библиотеки:
+          {% if user.show_mature %}
+            <span class="badge text-bg-danger ms-1">
+              <i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Mature / NSFW включён
+            </span>
+          {% else %}
+            <span class="badge text-bg-success ms-1">
+              <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Только SFW
+            </span>
+          {% endif %}
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {# Позже сюда подставим рабочие ссылки на загрузку артов и создание заметки #}
+        <a href="#" class="btn btn-primary">
+          <i class="fa-solid fa-cloud-arrow-up me-2" aria-hidden="true"></i>Загрузить арты
+        </a>
+        <a href="#" class="btn btn-outline-secondary">
+          <i class="fa-solid fa-note-sticky me-2" aria-hidden="true"></i>Новая заметка
+        </a>
+      </div>
+    </div>
+    {# Карточки ключевой статистики #}
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="text-body-secondary small fw-semibold">Всего артов</span>
+              <span class="badge bg-primary-subtle text-primary rounded-3 p-2">
+                <i class="fa-solid fa-images" aria-hidden="true"></i>
+              </span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ total_arts|default:0 }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="text-body-secondary small fw-semibold">Избранное</span>
+              <span class="badge bg-warning-subtle text-warning rounded-3 p-2">
+                <i class="fa-solid fa-star" aria-hidden="true"></i>
+              </span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ favorite_arts|default:0 }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="text-body-secondary small fw-semibold">Уникальных тегов</span>
+              <span class="badge bg-success-subtle text-success rounded-3 p-2">
+                <i class="fa-solid fa-tags" aria-hidden="true"></i>
+              </span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ total_tags|default:0 }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="text-body-secondary small fw-semibold">Заметок и промптов</span>
+              <span class="badge bg-info-subtle text-info rounded-3 p-2">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+              </span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ total_notes|default:0 }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+    {# Основная сетка: Последние арты + Топ тегов и быстрый доступ к настройкам #}
+    <div class="row g-4">
+      {# Левая колонка: Последние генерации #}
+      <div class="col-lg-8">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">
+              <i class="fa-solid fa-clock-rotate-left text-primary me-2" aria-hidden="true"></i>Последние генерации
+            </h6>
+            <a href="#" class="btn btn-link btn-sm text-decoration-none p-0">
+              Вся галерея <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="card-body p-4">
+            {% if recent_arts %}
+              <div class="row g-3">
+                {% for art in recent_arts %}
+                  <div class="col-6 col-md-4">
+                    <div class="position-relative rounded-3 overflow-hidden border bg-body">
+                      <img src="{{ art.thumb.url }}"
+                           alt="{{ art.title|default:'Арт' }}"
+                           class="w-100 object-fit-cover"
+                           style="aspect-ratio: 1 / 1"
+                           loading="lazy" />
+                      {% if art.is_mature %}
+                        <span class="position-absolute top-0 end-0 m-2 badge text-bg-danger">18+</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-5 text-body-secondary">
+                <i class="fa-regular fa-images fs-1 mb-3 d-block opacity-50" aria-hidden="true"></i>
+                <p class="mb-2">В вашей библиотеке пока нет загруженных артов.</p>
+                <a href="#" class="btn btn-sm btn-outline-primary">
+                  <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Добавить первый арт
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {# Правая колонка: Топ используемых тегов (с учётом ignored_positive_tags) #}
+      <div class="col-lg-4">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">
+              <i class="fa-solid fa-fire text-danger me-2" aria-hidden="true"></i>Топ тегов
+            </h6>
+            <a href="{% url 'accounts:settings' %}#ignored_statistic_tags"
+               class="text-body-secondary text-decoration-none small"
+               data-bs-toggle="tooltip"
+               data-bs-title="Настроить игнорируемые теги"
+               aria-label="Настроить игнорируемые теги">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="card-body p-4">
+            {% if top_tags %}
+              <div class="d-flex flex-wrap gap-2">
+                {% for tag_name, count in top_tags %}
+                  <span class="badge rounded-pill bg-body border text-body fw-normal px-3 py-2">
+                    {{ tag_name }}
+                    <span class="text-primary fw-semibold ms-1">{{ count }}</span>
+                  </span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-4 text-body-secondary small">
+                <i class="fa-solid fa-tag fs-3 mb-2 d-block opacity-50" aria-hidden="true"></i>
+                <p class="mb-0">
+                  Статистика тегов появится после загрузки первых генераций.
+                  Служебные теги из ваших настроек будут автоматически исключены.
+                </p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

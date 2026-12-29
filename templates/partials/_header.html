@@ -1,0 +1,119 @@
+<nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary shadow-sm"
+     aria-label="Основная навигация">
+  <div class="container">
+    {# Логотип #}
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2 me-auto" href="{% url 'core:index' %}">
+      <span class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-2"
+            style="width: 32px;
+                   height: 32px">
+        <i class="fa-solid fa-images fs-6" aria-hidden="true"></i>
+      </span>
+      <span>OpenCreativeLibrary</span>
+    </a>
+    {# Кнопка смены темы и бургер всегда справа #}
+    <div class="d-flex align-items-center gap-2 order-lg-last ms-2">
+      <button type="button"
+              class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
+              id="themeToggleBtn"
+              style="width: 34px;
+                     height: 34px"
+              data-bs-toggle="tooltip"
+              data-bs-title="Переключить тему"
+              aria-label="Переключить тему">
+        <i class="fa-solid fa-moon" id="themeIcon" aria-hidden="true"></i>
+      </button>
+      <button class="navbar-toggler border-0 px-2"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#mainNavbar"
+              aria-controls="mainNavbar"
+              aria-expanded="false"
+              aria-label="Переключить навигацию">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      {% if user.is_authenticated %}
+        <ul class="navbar-nav me-auto my-2 my-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:index' %}">
+              <i class="fa-solid fa-chart-pie me-2 me-lg-1" aria-hidden="true"></i>Дашборд
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="fa-solid fa-image me-2 me-lg-1" aria-hidden="true"></i>Арты
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="fa-regular fa-images me-2 me-lg-1" aria-hidden="true"></i>Галереи
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="fa-solid fa-note-sticky me-2 me-lg-1" aria-hidden="true"></i>Заметки
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="fa-solid fa-layer-group me-2 me-lg-1" aria-hidden="true"></i>Коллекции
+            </a>
+          </li>
+        </ul>
+        <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 pt-2 pt-lg-0 mt-2 mt-lg-0 pb-2 pb-lg-0 border-top border-lg-0">
+          <span class="small text-body-secondary px-1 pe-lg-2 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-user text-primary" aria-hidden="true"></i>
+            <strong class="text-body">{{ user.first_name|default:user.username }}</strong>
+          </span>
+          {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-outline-warning btn-sm navbar-action-btn d-inline-flex align-items-center justify-content-start justify-content-lg-center"
+               data-bs-toggle="tooltip"
+               data-bs-title="Админ-панель"
+               aria-label="Админ-панель">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              <span class="d-lg-none ms-2">Админ-панель</span>
+            </a>
+          {% endif %}
+          <a href="{% url 'accounts:settings' %}"
+             class="btn btn-outline-secondary btn-sm navbar-action-btn d-inline-flex align-items-center justify-content-start justify-content-lg-center"
+             data-bs-toggle="tooltip"
+             data-bs-title="Настройки профиля"
+             aria-label="Настройки профиля">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <span class="d-lg-none ms-2">Настройки профиля</span>
+          </a>
+          <button type="submit"
+                  form="user-logout"
+                  class="btn btn-outline-danger btn-sm navbar-action-btn d-inline-flex align-items-center justify-content-start justify-content-lg-center"
+                  data-bs-toggle="tooltip"
+                  data-bs-title="Выйти из аккаунта"
+                  aria-label="Выйти из аккаунта">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+            <span class="d-lg-none ms-2">Выйти</span>
+          </button>
+        </div>
+      {% else %}
+        <div class="ms-auto d-grid d-lg-flex gap-2 pt-2 pt-lg-0 pb-2 pb-lg-0">
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Войти
+          </a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Регистрация
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% if user.is_authenticated %}
+  <form action="{% url 'accounts:logout' %}"
+        method="post"
+        id="user-logout"
+        data-confirm="Уже уходите? Так быстро?">
+    {% csrf_token %}
+  </form>
+{% endif %}
