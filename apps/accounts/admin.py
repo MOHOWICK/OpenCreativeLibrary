@@ -14,8 +14,14 @@ class CustomGroupAdmin(GroupAdmin):
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
-    list_display = ("username", "email", "show_mature", "is_staff", "last_login")
-    list_filter = ("show_mature", "is_staff", "is_active")
+    list_display = (
+        "username",
+        "mature_filter_mode",
+        "items_per_page",
+        "is_staff",
+        "last_login",
+    )
+    list_filter = ("mature_filter_mode", "is_staff", "is_active")
 
     fieldsets = (
         *(UserAdmin.fieldsets or ()),
@@ -23,10 +29,8 @@ class CustomUserAdmin(UserAdmin):
             "Настройки библиотеки",
             {
                 "fields": (
-                    "show_mature",
-                    "mature_tags",
-                    "ignored_positive_tags",
-                    "ignored_negative_tags",
+                    "mature_filter_mode",
+                    "items_per_page",
                 )
             },
         ),

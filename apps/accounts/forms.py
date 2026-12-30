@@ -88,50 +88,45 @@ class UserSettingsForm(forms.ModelForm):
         fields = (
             "first_name",
             "email",
-            "show_mature",
-            "mature_tags",
-            "ignored_positive_tags",
-            "ignored_negative_tags",
+            "mature_filter_mode",
+            "items_per_page",
         )
+        help_texts = {
+            "first_name": (
+                "Необязательно. Будет отображаться вместо логина, если заполнено."
+            ),
+            "email": (
+                "Необязательно. В локальной версии не используется — оставлено для совместимости и возможных уведомлений."
+            ),
+        }
         widgets = {
             "first_name": forms.TextInput(
                 attrs={
                     "class": "form-control",
-                    "placeholder": "Отображаемое имя (необязательно)",
+                    "placeholder": "Отображаемое имя",
+                    "aria-describedby": "first_nameHelp",
                 }
             ),
             "email": forms.EmailInput(
                 attrs={
                     "class": "form-control",
                     "placeholder": "user@example.com",
+                    "aria-describedby": "emailHelp",
                 }
             ),
-            "show_mature": forms.CheckboxInput(
+            "mature_filter_mode": forms.Select(
                 attrs={
-                    "class": "form-check-input",
-                    "role": "switch",
-                    "aria-describedby": "show_matureHelp",
+                    "class": "form-select",
+                    "aria-describedby": "mature_filter_modeHelp",
                 }
             ),
-            "mature_tags": forms.Textarea(
+            "items_per_page": forms.NumberInput(
                 attrs={
-                    "class": "form-control form-control-sm font-monospace",
-                    "rows": 4,
-                    "aria-describedby": "mature_tagsHelp",
-                }
-            ),
-            "ignored_positive_tags": forms.Textarea(
-                attrs={
-                    "class": "form-control form-control-sm font-monospace small",
-                    "rows": 6,
-                    "aria-describedby": "ignored_positive_tagsHelp",
-                }
-            ),
-            "ignored_negative_tags": forms.Textarea(
-                attrs={
-                    "class": "form-control form-control-sm font-monospace small",
-                    "rows": 4,
-                    "aria-describedby": "ignored_negative_tagsHelp",
+                    "class": "form-control",
+                    "min": 10,
+                    "max": 200,
+                    "step": 1,
+                    "aria-describedby": "items_per_pageHelp",
                 }
             ),
         }
