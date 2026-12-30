@@ -34,6 +34,7 @@
                   {% if form.first_name.errors %}
                     <div class="invalid-feedback">{{ form.first_name.errors|join:", " }}</div>
                   {% endif %}
+                  <div id="first_nameHelp" class="form-text small">{{ form.first_name.help_text }}</div>
                 </div>
                 <div class="col-md-6">
                   <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold">
@@ -43,74 +44,64 @@
                   {% if form.email.errors %}
                     <div class="invalid-feedback">{{ form.email.errors|join:", " }}</div>
                   {% endif %}
+                  <div id="emailHelp" class="form-text small">{{ form.email.help_text }}</div>
                 </div>
               </div>
             </div>
           </div>
-          {# Блок 2: Режим Mature / NSFW #}
+          {# Блок 2: Настройки галереи и фильтрации #}
           <div class="card rounded-4 border bg-body-tertiary shadow-sm mb-4">
             <div class="card-header bg-transparent border-bottom py-3">
               <h6 class="fw-bold mb-0">
-                <i class="fa-solid fa-shield-halved text-danger me-2" aria-hidden="true"></i>Фильтрация контента
+                <i class="fa-solid fa-sliders text-primary me-2" aria-hidden="true"></i>Отображение и фильтрация
               </h6>
             </div>
             <div class="card-body p-4">
-              <div class="form-check form-switch mb-3">
-                {{ form.show_mature }}
-                <label class="form-check-label fw-semibold" for="{{ form.show_mature.id_for_label }}">
-                  {{ form.show_mature.label }}
-                </label>
-                {% if form.show_mature.help_text %}
-                  <div id="show_matureHelp" class="form-text small">{{ form.show_mature.help_text }}</div>
-                {% endif %}
-              </div>
-              <div>
-                <label for="{{ form.mature_tags.id_for_label }}" class="form-label small fw-semibold">
-                  {{ form.mature_tags.label }}
-                </label>
-                {{ form.mature_tags }}
-                {% if form.mature_tags.help_text %}
-                  <div id="mature_tagsHelp" class="form-text small">{{ form.mature_tags.help_text }}</div>
-                {% endif %}
-                {% if form.mature_tags.errors %}
-                  <div class="invalid-feedback">{{ form.mature_tags.errors|join:", " }}</div>
-                {% endif %}
-              </div>
-            </div>
-          </div>
-          {# Блок 3: Исключения для статистики #}
-          <div class="card rounded-4 border bg-body-tertiary shadow-sm mb-4" id="ignored_statistic_tags">
-            <div class="card-header bg-transparent border-bottom py-3">
-              <h6 class="fw-bold mb-0">
-                <i class="fa-solid fa-filter text-success me-2" aria-hidden="true"></i>Игнорируемые теги в статистике
-              </h6>
-            </div>
-            <div class="card-body p-4">
-              <div class="mb-3">
-                <label for="{{ form.ignored_positive_tags.id_for_label }}" class="form-label small fw-semibold">
-                  {{ form.ignored_positive_tags.label }}
-                </label>
-                {{ form.ignored_positive_tags }}
-                {% if form.ignored_positive_tags.help_text %}
-                  <div id="ignored_positive_tagsHelp"
-                       class="form-text small">{{ form.ignored_positive_tags.help_text }}</div>
-                {% endif %}
-                {% if form.ignored_positive_tags.errors %}
-                  <div class="invalid-feedback">{{ form.ignored_positive_tags.errors|join:", " }}</div>
-                {% endif %}
-              </div>
-              <div>
-                <label for="{{ form.ignored_negative_tags.id_for_label }}" class="form-label small fw-semibold">
-                  {{ form.ignored_negative_tags.label }}
-                </label>
-                {{ form.ignored_negative_tags }}
-                {% if form.ignored_negative_tags.help_text %}
-                  <div id="ignored_negative_tagsHelp"
-                       class="form-text small">{{ form.ignored_negative_tags.help_text }}</div>
-                {% endif %}
-                {% if form.ignored_negative_tags.errors %}
-                  <div class="invalid-feedback">{{ form.ignored_negative_tags.errors|join:", " }}</div>
-                {% endif %}
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <label for="{{ form.mature_filter_mode.id_for_label }}" class="form-label small fw-semibold">
+                    {{ form.mature_filter_mode.label }}
+                  </label>
+                  {{ form.mature_filter_mode }}
+                  {% if form.mature_filter_mode.errors %}
+                    <div class="invalid-feedback">{{ form.mature_filter_mode.errors|join:", " }}</div>
+                  {% endif %}
+                  <div id="mature_filter_modeHelp" class="form-text small">
+                    {{ form.mature_filter_mode.help_text }}
+                  </div>
+                </div>
+                <div class="col-md-6" x-data="{ count: {{ form.items_per_page.value|default:50 }} }">
+                  <label for="{{ form.items_per_page.id_for_label }}" class="form-label small fw-semibold">
+                    {{ form.items_per_page.label }}
+                  </label>
+                  <div class="input-group {% if form.items_per_page.errors %}has-validation{% endif %}">
+                    <input type="number"
+                           name="{{ form.items_per_page.html_name }}"
+                           id="{{ form.items_per_page.id_for_label }}"
+                           x-model.number="count"
+                           min="10"
+                           max="200"
+                           step="1"
+                           aria-describedby="items_per_pageHelp"
+                           class="form-control {% if form.items_per_page.errors %}is-invalid{% endif %}">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            :class="{ 'active': count === 24 }"
+                            @click="count = 24">24</button>
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            :class="{ 'active': count === 50 }"
+                            @click="count = 50">50</button>
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            :class="{ 'active': count === 100 }"
+                            @click="count = 100">100</button>
+                    {% if form.items_per_page.errors %}
+                      <div class="invalid-feedback">{{ form.items_per_page.errors|join:", " }}</div>
+                    {% endif %}
+                  </div>
+                  <div id="items_per_pageHelp" class="form-text small">{{ form.items_per_page.help_text }}</div>
+                </div>
               </div>
             </div>
           </div>
