@@ -27,8 +27,9 @@ admin.site.index_title = "Управление библиотекой"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("accounts/", include("apps.accounts.urls")),
     path("", include("apps.core.urls")),
+    path("accounts/", include("apps.accounts.urls")),
+    path("library/", include("apps.library.urls")),
 ]
 
 if settings.DEBUG:
