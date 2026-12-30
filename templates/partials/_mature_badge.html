@@ -1,0 +1,21 @@
+{% if user.is_authenticated %}
+  {% if user.mature_filter_mode == "show" %}
+    <span class="badge bg-danger-subtle border border-danger-subtle text-danger-emphasis rounded-pill"
+          data-bs-toggle="tooltip"
+          data-bs-title="18+ контент отображается без размытия">
+      <i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Mature: открыт
+    </span>
+  {% elif user.mature_filter_mode == "blur" %}
+    <span class="badge bg-warning-subtle border border-warning-subtle text-warning-emphasis rounded-pill"
+          data-bs-toggle="tooltip"
+          data-bs-title="18+ контент скрыт под размытием">
+      <i class="fa-solid fa-eye-low-vision me-1" aria-hidden="true"></i>Mature: размытие
+    </span>
+  {% else %}
+    <span class="badge bg-success-subtle border border-success-subtle text-success-emphasis rounded-pill"
+          data-bs-toggle="tooltip"
+          data-bs-title="18+ контент полностью скрыт из списков">
+      <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Только SFW
+    </span>
+  {% endif %}
+{% endif %}

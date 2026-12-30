@@ -1,85 +1,102 @@
 {% extends "base.html" %}
-{% block title %}Дашборд — OpenCreativeLibrary{% endblock title %}
+{% load humanize %}
 {% block content %}
   <div class="container">
     {# Приветственная шапка и быстрые действия #}
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center gap-3 mb-4">
       <div>
         <h2 class="fw-bold mb-1">Привет, {{ user.first_name|default:user.username }}!</h2>
-        <p class="text-body-secondary small mb-0">
-          Режим библиотеки:
-          {% if user.show_mature %}
-            <span class="badge text-bg-danger ms-1">
-              <i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Mature / NSFW включён
-            </span>
-          {% else %}
-            <span class="badge text-bg-success ms-1">
-              <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Только SFW
-            </span>
-          {% endif %}
+        <p class="text-body-secondary small mb-0 d-inline-flex align-items-center gap-2">
+          Режим библиотеки: {% include "partials/_mature_badge.html" %}
         </p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        {# Позже сюда подставим рабочие ссылки на загрузку артов и создание заметки #}
-        <a href="#" class="btn btn-primary">
+        <button type="button"
+                class="btn btn-primary flex-grow-1 flex-md-grow-0 js-upload-trigger"
+                data-redirect-url="{% url 'library:artwork_list' %}">
           <i class="fa-solid fa-cloud-arrow-up me-2" aria-hidden="true"></i>Загрузить арты
-        </a>
-        <a href="#" class="btn btn-outline-secondary">
+        </button>
+        <a href="#" class="btn btn-outline-secondary flex-grow-1 flex-md-grow-0">
           <i class="fa-solid fa-note-sticky me-2" aria-hidden="true"></i>Новая заметка
         </a>
       </div>
     </div>
     {# Карточки ключевой статистики #}
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-lg-3">
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-5 g-3 mb-4">
+      {# 1. Арты #}
+      <div class="col">
         <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
-          <div class="card-body p-3 p-md-4">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="text-body-secondary small fw-semibold">Всего артов</span>
-              <span class="badge bg-primary-subtle text-primary rounded-3 p-2">
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="text-body-secondary small fw-semibold">Арты</span>
+              <span class="badge bg-primary-subtle text-primary rounded-3 p-2 flex-shrink-0">
                 <i class="fa-solid fa-images" aria-hidden="true"></i>
               </span>
             </div>
-            <h3 class="fw-bold mb-0">{{ total_arts|default:0 }}</h3>
+            <h3 class="fw-bold mb-0">{{ total_artworks|default:0|intcomma }}</h3>
           </div>
         </div>
       </div>
-      <div class="col-6 col-lg-3">
+      {# 2. Галереи #}
+      <div class="col">
         <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
-          <div class="card-body p-3 p-md-4">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="text-body-secondary small fw-semibold">Избранное</span>
-              <span class="badge bg-warning-subtle text-warning rounded-3 p-2">
-                <i class="fa-solid fa-star" aria-hidden="true"></i>
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="text-body-secondary small fw-semibold">Галереи</span>
+              <span class="badge bg-info-subtle text-info rounded-3 p-2 flex-shrink-0">
+                <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
               </span>
             </div>
-            <h3 class="fw-bold mb-0">{{ favorite_arts|default:0 }}</h3>
+            <h3 class="fw-bold mb-0">{{ total_galleries|default:0 }}</h3>
           </div>
         </div>
       </div>
-      <div class="col-6 col-lg-3">
+      {# 3. Заметки #}
+      <div class="col">
         <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
-          <div class="card-body p-3 p-md-4">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="text-body-secondary small fw-semibold">Уникальных тегов</span>
-              <span class="badge bg-success-subtle text-success rounded-3 p-2">
-                <i class="fa-solid fa-tags" aria-hidden="true"></i>
-              </span>
-            </div>
-            <h3 class="fw-bold mb-0">{{ total_tags|default:0 }}</h3>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
-          <div class="card-body p-3 p-md-4">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="text-body-secondary small fw-semibold">Заметок и промптов</span>
-              <span class="badge bg-info-subtle text-info rounded-3 p-2">
-                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="text-body-secondary small fw-semibold">Заметки</span>
+              <span class="badge bg-warning-subtle text-warning rounded-3 p-2 flex-shrink-0">
+                <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
               </span>
             </div>
             <h3 class="fw-bold mb-0">{{ total_notes|default:0 }}</h3>
+          </div>
+        </div>
+      </div>
+      {# 4. Коллекции #}
+      <div class="col">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="text-body-secondary small fw-semibold">Коллекции</span>
+              <span class="badge bg-danger-subtle text-danger rounded-3 p-2 flex-shrink-0">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+              </span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ total_collections|default:0 }}</h3>
+          </div>
+        </div>
+      </div>
+      {# 5. Шаги / CFG #}
+      <div class="col">
+        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm"
+             data-bs-toggle="tooltip"
+             data-bs-placement="top"
+             title="Средние значения шагов сэмплирования и CFG по всем генерациям">
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="text-body-secondary small fw-semibold">
+                Шаги / CFG <i class="fa-regular fa-circle-question opacity-75" aria-hidden="true"></i>
+              </span>
+              <span class="badge bg-secondary-subtle text-secondary rounded-3 p-2 flex-shrink-0">
+                <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+              </span>
+            </div>
+            <h4 class="fw-bold mb-0 text-nowrap">
+              {{ total_avg_steps|intcomma|default:"—" }} <span class="text-body-secondary fw-normal fs-6">/</span> {{ total_avg_cfg|intcomma|default:"—" }}
+            </h4>
           </div>
         </div>
       </div>
@@ -87,29 +104,89 @@
     {# Основная сетка: Последние арты + Топ тегов и быстрый доступ к настройкам #}
     <div class="row g-4">
       {# Левая колонка: Последние генерации #}
-      <div class="col-lg-8">
+      <div class="col-12">
         <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
           <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
             <h6 class="fw-bold mb-0">
               <i class="fa-solid fa-clock-rotate-left text-primary me-2" aria-hidden="true"></i>Последние генерации
             </h6>
-            <a href="#" class="btn btn-link btn-sm text-decoration-none p-0">
+            <a href="{% url 'library:artwork_list' %}" class="btn btn-link btn-sm text-decoration-none p-0">
               Вся галерея <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
             </a>
           </div>
           <div class="card-body p-4">
-            {% if recent_arts %}
-              <div class="row g-3">
-                {% for art in recent_arts %}
-                  <div class="col-6 col-md-4">
-                    <div class="position-relative rounded-3 overflow-hidden border bg-body">
-                      <img src="{{ art.thumb.url }}"
-                           alt="{{ art.title|default:'Арт' }}"
-                           class="w-100 object-fit-cover"
-                           style="aspect-ratio: 1 / 1"
-                           loading="lazy" />
-                      {% if art.is_mature %}
-                        <span class="position-absolute top-0 end-0 m-2 badge text-bg-danger">18+</span>
+            {% if recent_artworks %}
+              <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3"
+                   x-data="{
+                    revealedIds: [],
+                    isRevealed(id) { return this.revealedIds.includes(String(id)); },
+                    toggleReveal(id) {
+                      const strId = String(id);
+                      this.revealedIds = this.isRevealed(strId)
+                        ? this.revealedIds.filter(i => i !== strId)
+                        : [...this.revealedIds, strId];
+                      }
+                    }">
+                {% for artwork in recent_artworks %}
+                  <div class="col">
+                    <div class="artwork-card position-relative overflow-hidden rounded-3 bg-body-tertiary shadow-sm">
+                      {# Правый верхний угол: бейдж 18+ и кнопка скрытия рядом #}
+                      {% if artwork.is_mature %}
+                        {% if user.mature_filter_mode == "show" %}
+                          <div class="position-absolute top-0 end-0 m-2 z-3">
+                            <span class="badge rounded-pill bg-warning text-dark shadow-sm pe-none">18+</span>
+                          </div>
+                        {% else %}
+                          <template x-if="isRevealed('{{ artwork.id }}')">
+                            <div class="position-absolute top-0 end-0 m-2 z-3 d-flex align-items-center gap-1">
+                              <span class="badge rounded-pill bg-warning text-dark shadow-sm pe-none"
+                                    title="Mature-контент (18+)">18+</span>
+                              <button type="button"
+                                      @click.prevent.stop="toggleReveal('{{ artwork.id }}')"
+                                      class="hide-btn btn btn-sm btn-dark bg-opacity-75 border border-light border-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm"
+                                      style="width: 28px;
+                                             height: 28px"
+                                      data-bs-toggle="tooltip"
+                                      data-bs-title="Скрыть арт"
+                                      aria-label="Скрыть арт">
+                                <i class="fa-solid fa-eye-slash small" aria-hidden="true"></i>
+                              </button>
+                            </div>
+                          </template>
+                        {% endif %}
+                      {% endif %}
+                      {# Квадратное изображение 1x1 #}
+                      <a href="{{ artwork.get_absolute_url }}" class="ratio ratio-1x1 d-block" aria-label="Открыть арт">
+                        <img src="{% if artwork.thumbnail_file %}{{ artwork.thumbnail_file.url }}{% else %}{{ artwork.original_file.url }}{% endif %}"
+                             class="w-100 h-100 object-fit-cover"
+                             {% if artwork.is_mature and user.mature_filter_mode == "blur" %}:class="{ 'mature-blur': !isRevealed('{{ artwork.id }}') }"{% endif %}
+                             alt="{{ artwork.hash|slice:':12' }}"
+                             loading="lazy">
+                      </a>
+                      {# Компактный блюр-оверлей для 18+ #}
+                      {% if artwork.is_mature and user.mature_filter_mode == "blur" %}
+                        <template x-if="!isRevealed('{{ artwork.id }}')">
+                          <div class="mature-overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center p-2 z-2"
+                               @click="toggleReveal('{{ artwork.id }}')"
+                               @keydown.enter.prevent="toggleReveal('{{ artwork.id }}')"
+                               style="cursor: pointer"
+                               role="button"
+                               tabindex="0">
+                            <span class="badge rounded-pill bg-warning text-dark mb-1 shadow-sm"
+                                  style="font-size: 0.7rem">18+</span>
+                            <div class="text-white fw-semibold lh-sm mb-1"
+                                 style="font-size: clamp(0.75rem, 1.5vw, 0.875rem)">Mature-контент</div>
+                            <div class="text-white-50 d-none d-md-block mb-2 lh-sm"
+                                 style="font-size: 0.7rem;
+                                        max-width: 165px">Скрыто настройками фильтрации</div>
+                            <button type="button"
+                                    class="btn btn-sm btn-light fw-medium rounded-pill px-3 py-1 shadow-sm mt-1"
+                                    style="font-size: 0.75rem"
+                                    @click.prevent.stop="toggleReveal('{{ artwork.id }}')">
+                              <i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Показать
+                            </button>
+                          </div>
+                        </template>
                       {% endif %}
                     </div>
                   </div>
@@ -119,46 +196,11 @@
               <div class="text-center py-5 text-body-secondary">
                 <i class="fa-regular fa-images fs-1 mb-3 d-block opacity-50" aria-hidden="true"></i>
                 <p class="mb-2">В вашей библиотеке пока нет загруженных артов.</p>
-                <a href="#" class="btn btn-sm btn-outline-primary">
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary js-upload-trigger"
+                        data-redirect-url="{% url 'library:artwork_list' %}">
                   <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Добавить первый арт
-                </a>
-              </div>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-      {# Правая колонка: Топ используемых тегов (с учётом ignored_positive_tags) #}
-      <div class="col-lg-4">
-        <div class="card h-100 rounded-4 border bg-body-tertiary shadow-sm">
-          <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
-            <h6 class="fw-bold mb-0">
-              <i class="fa-solid fa-fire text-danger me-2" aria-hidden="true"></i>Топ тегов
-            </h6>
-            <a href="{% url 'accounts:settings' %}#ignored_statistic_tags"
-               class="text-body-secondary text-decoration-none small"
-               data-bs-toggle="tooltip"
-               data-bs-title="Настроить игнорируемые теги"
-               aria-label="Настроить игнорируемые теги">
-              <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-            </a>
-          </div>
-          <div class="card-body p-4">
-            {% if top_tags %}
-              <div class="d-flex flex-wrap gap-2">
-                {% for tag_name, count in top_tags %}
-                  <span class="badge rounded-pill bg-body border text-body fw-normal px-3 py-2">
-                    {{ tag_name }}
-                    <span class="text-primary fw-semibold ms-1">{{ count }}</span>
-                  </span>
-                {% endfor %}
-              </div>
-            {% else %}
-              <div class="text-center py-4 text-body-secondary small">
-                <i class="fa-solid fa-tag fs-3 mb-2 d-block opacity-50" aria-hidden="true"></i>
-                <p class="mb-0">
-                  Статистика тегов появится после загрузки первых генераций.
-                  Служебные теги из ваших настроек будут автоматически исключены.
-                </p>
+                </button>
               </div>
             {% endif %}
           </div>
