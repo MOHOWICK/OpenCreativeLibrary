@@ -1,0 +1,115 @@
+{% for artwork in artworks %}
+  <div class="col">
+    <div class="artwork-card position-relative overflow-hidden rounded-3 bg-body-tertiary shadow-sm"
+         :class="{ 'is-selected': selectedIds.includes('{{ artwork.id }}'), 'has-selection': selectedCount > 0 }">
+      {# Левый верхний угол: чекбокс выделения (появляется при ховере) и выбор обложки #}
+      <div class="position-absolute top-0 start-0 m-2 z-3 d-flex align-items-center">
+        <input class="artwork-checkbox bulk-checkbox form-check-input mt-0 fs-5 shadow-sm"
+               type="checkbox"
+               id="artwork-select-{{ artwork.id }}"
+               name="artwork_ids"
+               value="{{ artwork.id }}"
+               x-model="selectedIds"
+               data-bs-toggle="tooltip"
+               data-bs-placement="right"
+               data-bs-title="Выделить арт"
+               aria-label="Выделить арт">
+        <input class="form-check-input mt-0 ms-2 fs-5 shadow-sm"
+               type="radio"
+               id="cover-select-{{ artwork.id }}"
+               name="cover_id"
+               value="{{ artwork.id }}"
+               x-show="selectedIds.includes('{{ artwork.id }}')"
+               x-model="coverId"
+               x-cloak
+               data-bs-toggle="tooltip"
+               data-bs-placement="right"
+               data-bs-title="Сделать обложкой галереи"
+               aria-label="Сделать обложкой галереи">
+      </div>
+      {# Правый верхний угол: бейдж 18+ и кнопка скрытия рядом #}
+      {% if artwork.is_mature %}
+        {% if user.mature_filter_mode == "show" %}
+          <div class="position-absolute top-0 end-0 m-2 z-3">
+            <span class="badge rounded-pill bg-warning text-dark shadow-sm pe-none">18+</span>
+          </div>
+        {% else %}
+          <template x-if="isRevealed('{{ artwork.id }}')">
+            <div class="position-absolute top-0 end-0 m-2 z-3 d-flex align-items-center gap-1">
+              <span class="badge rounded-pill bg-warning text-dark shadow-sm pe-none"
+                    title="Mature-контент (18+)">18+</span>
+              <button type="button"
+                      @click.prevent.stop="toggleReveal('{{ artwork.id }}')"
+                      class="hide-btn btn btn-sm btn-dark bg-opacity-75 border border-light border-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm"
+                      style="width: 28px;
+                             height: 28px"
+                      data-bs-toggle="tooltip"
+                      data-bs-title="Скрыть арт"
+                      aria-label="Скрыть арт">
+                <i class="fa-solid fa-eye-slash small" aria-hidden="true"></i>
+              </button>
+            </div>
+          </template>
+        {% endif %}
+      {% endif %}
+      {# Само изображение #}
+      <a href="{{ artwork.get_absolute_url }}"
+         class="d-block"
+         @click="if (selectedCount > 0) { $event.preventDefault(); toggleItem('{{ artwork.id }}'); }"
+         aria-label="Открыть арт">
+        <img src="{% if artwork.thumbnail_file %}{{ artwork.thumbnail_file.url }}{% else %}{{ artwork.original_file.url }}{% endif %}"
+             class="preview w-100 d-block"
+             {% if artwork.is_mature and user.mature_filter_mode == "blur" %} :class="{ 'mature-blur': !isRevealed('{{ artwork.id }}') }" {% endif %}
+             style="--aspect-w: {{ artwork.width|default:1 }};
+                    --aspect-h: {{ artwork.height|default:1 }}"
+             alt="{{ artwork.hash|slice:':12' }}"
+             loading="lazy">
+      </a>
+      {# Нижний край: только бейджи галерей (скрыты, пока висит блюр-заглушка) #}
+      {% with gal_list=artwork.galleries.all %}
+        {% if gal_list %}
+          <div class="position-absolute bottom-0 start-0 end-0 p-2 d-flex flex-wrap gap-1 z-2 pe-none"
+               {% if artwork.is_mature and user.mature_filter_mode == "blur" %}x-show="isRevealed('{{ artwork.id }}')"{% endif %}>
+            {% for gal in gal_list|slice:":2" %}
+              <span class="badge rounded-pill bg-dark bg-opacity-75 text-white border border-light border-opacity-10 fw-normal text-truncate shadow-sm pe-auto"
+                    style="max-width: 7rem;
+                           cursor: help"
+                    data-bs-toggle="tooltip"
+                    data-bs-title="{{ gal.name }}">
+                <i class="fa-regular fa-folder me-1 text-info" aria-hidden="true"></i>{{ gal.name }}
+              </span>
+            {% endfor %}
+            {% if gal_list|length > 2 %}
+              <span class="badge rounded-pill bg-dark bg-opacity-75 text-white-50 border border-light border-opacity-10 fw-normal shadow-sm pe-auto" style="cursor: help" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" data-bs-title="Ещё в галереях:<br>{% for gal in gal_list|slice:'2:' %}• {{ gal.name|escape }}{% if not forloop.last %}<br>{% endif %}{% endfor %}">
+                +{{ gal_list|length|add:"-2" }}
+              </span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {# Компактный блюр-оверлей для 18+ #}
+      {% if artwork.is_mature and user.mature_filter_mode == "blur" %}
+        <template x-if="!isRevealed('{{ artwork.id }}')">
+          <div class="mature-overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center p-2 z-2"
+               @click="if (selectedCount === 0) toggleReveal('{{ artwork.id }}')"
+               :style="selectedCount === 0 ? 'cursor: pointer' : ''"
+               role="button"
+               tabindex="0">
+            <span class="badge rounded-pill bg-warning text-dark mb-1 shadow-sm" style="font-size: 0.7rem;">18+</span>
+            <div class="text-white fw-semibold lh-sm mb-1"
+                 style="font-size: clamp(0.75rem, 1.5vw, 0.875rem)">Mature-контент</div>
+            <div class="text-white-50 d-none d-md-block mb-2 lh-sm"
+                 style="font-size: 0.7rem;
+                        max-width: 165px">Скрыто настройками фильтрации</div>
+            <button type="button"
+                    class="btn btn-sm btn-light fw-medium rounded-pill px-3 py-1 shadow-sm mt-1"
+                    style="font-size: 0.75rem"
+                    @click.prevent.stop="toggleReveal('{{ artwork.id }}')">
+              <i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Показать
+            </button>
+          </div>
+        </template>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
