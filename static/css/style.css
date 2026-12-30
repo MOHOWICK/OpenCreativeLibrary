@@ -40,3 +40,76 @@ img {
     padding: 0;
   }
 }
+
+.artwork-card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, box-shadow;
+
+  .bulk-checkbox {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    cursor: pointer;
+  }
+
+  &:hover,
+  &.is-selected,
+  &.has-selection {
+    .bulk-checkbox {
+      opacity: 1;
+    }
+  }
+
+  .bulk-checkbox:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .bulk-checkbox {
+      opacity: 1;
+    }
+  }
+
+  &:hover {
+    transform: translateY(-0.35rem);
+    box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.16);
+
+    .hide-btn {
+      opacity: 1;
+    }
+  }
+
+  &.is-selected {
+    box-shadow:
+      0 0 0 2.5px var(--bs-primary),
+      0 8px 20px rgba(var(--bs-primary-rgb), 0.18);
+    transform: translateY(0);
+  }
+
+  .preview {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--aspect-w) / var(--aspect-h);
+  }
+
+  /* Mature-контент (18+) и блюр */
+  .mature-blur {
+    filter: blur(22px);
+    transform: scale(1.12);
+    transition:
+      filter 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  .mature-overlay {
+    background: rgba(15, 17, 21, 0.62);
+    backdrop-filter: blur(4px);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: rgba(15, 17, 21, 0.72);
+    }
+  }
+}
